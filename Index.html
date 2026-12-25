@@ -1,0 +1,3277 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DENNO LUX ICT Academy | TVET CDACC & KNEC Level 6</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#0066FF',
+              600: '#1D4ED8',
+              700: '#1E40AF',
+              800: '#1E3A8A',
+              900: '#172554',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Custom scrollbar & utility animations */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Print styling specifically for certificates */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-print-area, #certificate-print-area * {
+        visibility: visible;
+      }
+      #certificate-print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100vw !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        padding: 40px !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: white !important;
+        color: #0f172a !important;
+        z-index: 9999;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+    /* Smooth custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col md:flex-row transition-colors duration-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Desktop Sidebar Navigation -->
+  <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 h-screen sticky top-0 z-30 shrink-0 no-print">
+    <!-- Brand Logo -->
+    <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3 cursor-pointer" onclick="app.navigate('dashboard')">
+      <div class="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center shadow-sm shadow-brand-500/30 shrink-0">
+        <!-- Custom Minimalist Flat Vector Logo: Tech-T + Computer Monitor -->
+        <svg viewBox="0 0 36 36" fill="none" class="w-7 h-7" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="6" width="28" height="20" rx="3.5" fill="white"/>
+          <rect x="6.5" y="8.5" width="23" height="15" rx="2" fill="#0066FF"/>
+          <path d="M12 12H24V14.5H19.4V21.5H16.6V14.5H12V12Z" fill="white"/>
+          <path d="M14 28H22" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M18 26V28" stroke="white" stroke-width="2.5"/>
+        </svg>
+      </div>
+      <div class="leading-tight">
+        <div class="font-extrabold text-sm tracking-tight text-slate-900 dark:text-white">DENNO LUX</div>
+        <div class="text-xs font-semibold text-brand-500">ICT Academy</div>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto" id="desktop-nav">
+      <!-- Populated by JS -->
+    </nav>
+
+    <!-- User Profile Mini Card -->
+    <div class="p-4 border-t border-slate-100 dark:border-slate-800">
+      <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/50 cursor-pointer hover:border-brand-500/50 transition" onclick="app.navigate('settings')">
+        <div class="w-9 h-9 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-200 font-bold text-sm flex items-center justify-center shrink-0" id="sidebar-avatar">
+          DL
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-semibold truncate" id="sidebar-username">ICT Learner</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" id="sync-dot"></span>
+            <span id="sync-label">Local Storage</span>
+          </div>
+        </div>
+        <i data-lucide="settings" class="w-4 h-4 text-slate-400 shrink-0"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+
+    <!-- Mobile Top Header -->
+    <header class="md:hidden sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between no-print">
+      <div class="flex items-center gap-2.5" onclick="app.navigate('dashboard')">
+        <div class="w-9 h-9 rounded-xl bg-brand-500 flex items-center justify-center shadow-sm shadow-brand-500/30 shrink-0">
+          <svg viewBox="0 0 36 36" fill="none" class="w-6 h-6" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="6" width="28" height="20" rx="3.5" fill="white"/>
+            <rect x="6.5" y="8.5" width="23" height="15" rx="2" fill="#0066FF"/>
+            <path d="M12 12H24V14.5H19.4V21.5H16.6V14.5H12V12Z" fill="white"/>
+            <path d="M14 28H22" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M18 26V28" stroke="white" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-extrabold text-sm tracking-tight">DENNO LUX</div>
+          <div class="text-[11px] font-semibold text-brand-500">ICT Academy</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="app.toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" aria-label="Toggle Dark Mode">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+        <button onclick="app.navigate('settings')" class="w-8 h-8 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-200 font-bold text-xs flex items-center justify-center" id="mobile-avatar">
+          DL
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Top Utility Bar -->
+    <div class="hidden md:flex items-center justify-between px-8 py-4 bg-white/70 dark:bg-slate-900/70 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-20 no-print">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight" id="topbar-title">Dashboard</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">TVET CDACC &amp; KNEC ICT Technician Level 6</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs font-semibold">
+          <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+          <span id="topbar-streak">3 Day Streak</span>
+        </div>
+        <button onclick="app.toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Toggle Dark Mode">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Dynamic View Container -->
+    <main class="flex-1 p-4 md:p-8 max-w-6xl w-full mx-auto" id="app-view">
+      <!-- Views rendered dynamically by JS -->
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-2 py-2 flex items-center justify-around z-40 no-print" id="mobile-nav">
+    <!-- Populated by JS -->
+  </nav>
+
+  <!-- Generic Modal Container -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="modal-content" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 fade-in"></div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * DENNO LUX ICT Academy — Curriculum & Question Bank Data
+     * Tailored for Kenyan TVET CDACC & KNEC ICT Technician Level 6
+     * =========================================================================
+     */
+    const UNITS_DATA = [
+      {
+        id: 'electronics',
+        code: 'ICT/CU/ELE/CR/01/6',
+        title: 'Apply Basic Electronics',
+        shortTitle: 'Basic Electronics',
+        icon: 'cpu',
+        color: 'blue',
+        description: 'Master semiconductor diodes, Half-Wave & Full-Wave Bridge Rectifiers, digital multimeter diagnostics, and Boolean logic gates.',
+        lessons: [
+          {
+            id: 'elec-1',
+            title: 'Half-Wave & Full-Wave Bridge Rectifiers',
+            duration: '20 min',
+            type: 'CDACC Practical Lab',
+            summary: 'Understand how AC mains power is stepped down and converted into pulsating DC using 1N4007 diodes.',
+            content: `
+              <h4 class="font-bold text-slate-900 dark:text-white mb-2">1. Rectification Fundamentals</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 mb-4">Rectification is the conversion of Alternating Current (AC) into Direct Current (DC). In power supplies, a step-down transformer reduces 240V AC (Kenya mains) to a safer voltage such as 12V AC RMS before feeding the diode rectifier.</p>
+              <div class="grid sm:grid-cols-2 gap-3 mb-4">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                  <div class="font-semibold text-sm text-brand-600 dark:text-brand-400 mb-1">Half-Wave Rectifier</div>
+                  <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                    <li>Uses <strong>1 diode</strong> (e.g., 1N4007).</li>
+                    <li>Conducts only during the positive half-cycle.</li>
+                    <li>Ripple frequency = input frequency (<strong>50 Hz</strong>).</li>
+                    <li>Efficiency ≈ <strong>40.6%</strong>.</li>
+                  </ul>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                  <div class="font-semibold text-sm text-emerald-600 dark:text-emerald-400 mb-1">Full-Wave Bridge Rectifier</div>
+                  <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                    <li>Uses <strong>4 diodes</strong> arranged in a bridge diamond.</li>
+                    <li>Conducts during both positive and negative half-cycles.</li>
+                    <li>Ripple frequency = 2 × input (<strong>100 Hz</strong>).</li>
+                    <li>Efficiency ≈ <strong>81.2%</strong>.</li>
+                  </ul>
+                </div>
+              </div>
+              <h4 class="font-bold text-slate-900 dark:text-white mb-2">2. Step-by-Step Practical Lab Assembly</h4>
+              <ol class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-decimal pl-5 mb-4">
+                <li><strong>Verify Components:</strong> Gather 4× 1N4007 diodes, a 1kΩ load resistor, a 1000µF 25V electrolytic capacitor (filter), breadboard, and jumper wires.</li>
+                <li><strong>Build the Bridge:</strong> Connect the silver-band cathodes of D1 &amp; D2 together as the <strong>DC (+) output</strong>. Connect the anodes of D3 &amp; D4 together as the <strong>DC (-) ground</strong>.</li>
+                <li><strong>Apply AC Input:</strong> Feed the 12V AC transformer secondary terminals to the remaining two opposite junctions (anode-cathode pairs).</li>
+                <li><strong>Measure Output:</strong> Set your Digital Multimeter (DMM) to <strong>DC Volts (20V range)</strong> and measure across the 1kΩ load resistor. Expected peak with filter capacitor: <em>V<sub>DC</sub> ≈ (12 × 1.414) - 1.4V ≈ 15.6V DC</em>.</li>
+              </ol>
+              <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-800 dark:text-amber-200">
+                <strong>Safety Note:</strong> Always double-check polarity of the electrolytic capacitor before energizing. Reversed polarity can cause overheating or bursting.
+              </div>
+            `
+          },
+          {
+            id: 'elec-2',
+            title: 'Digital Multimeter (DMM) Measurements',
+            duration: '15 min',
+            type: 'Core Theory',
+            summary: 'Proper probe placement and dial selection for measuring AC/DC voltage, resistance, continuity, and diode drops.',
+            content: `
+              <h4 class="font-bold text-slate-900 dark:text-white mb-2">1. Probe Port Rules</h4>
+              <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-5 mb-4">
+                <li><strong>Black Probe:</strong> Always stays in the <strong>COM</strong> (Common) port.</li>
+                <li><strong>Red Probe (V/Ω/mA):</strong> Used for Voltage, Resistance, Continuity, Diode Test, and small currents.</li>
+                <li><strong>Red Probe (10A):</strong> Only used when measuring high DC/AC current in series.</li>
+              </ul>
+              <h4 class="font-bold text-slate-900 dark:text-white mb-2">2. Key Measurement Procedures</h4>
+              <div class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <strong>Voltage (Parallel):</strong> Always connect probes in <em>parallel</em> across the component while power is ON. Start at a higher range if unknown.
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <strong>Resistance &amp; Continuity (Power OFF):</strong> Disconnect power before testing resistance (Ω). A healthy silicon diode shows ~<strong>0.6V–0.7V</strong> forward biased and <strong>OL</strong> reverse biased.
+                </div>
+              </div>
+            `
+          },
+          {
+            id: 'elec-3',
+            title: 'Logic Gates & Truth Tables',
+            duration: '15 min',
+            type: 'KNEC Focus',
+            summary: 'Review AND, OR, NOT, NAND, NOR, and XOR logic gates with Boolean expressions and practical uses.',
+            content: `
+              <h4 class="font-bold text-slate-900 dark:text-white mb-3">Essential Logic Gates Summary</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                      <th class="p-2.5 rounded-tl-lg">Gate</th>
+                      <th class="p-2.5">Expression</th>
+                      <th class="p-2.5 rounded-tr-lg">Output Rule (HIGH = 1)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 dark:divide-slate-700 text-slate-600 dark:text-slate-300">
+                    <tr><td class="p-2.5 font-semibold">AND</td><td class="p-2.5 font-mono text-xs">Y = A · B</td><td class="p-2.5">1 only when ALL inputs are 1</td></tr>
+                    <tr><td class="p-2.5 font-semibold">OR</td><td class="p-2.5 font-mono text-xs">Y = A + B</td><td class="p-2.5">1 when at least ONE input is 1</td></tr>
+                    <tr><td class="p-2.5 font-semibold">NOT</td><td class="p-2.5 font-mono text-xs">Y = Ā</td><td class="p-2.5">Inverts the input (0→1, 1→0)</td></tr>
+                    <tr><td class="p-2.5 font-semibold">NAND</td><td class="p-2.5 font-mono text-xs">Y = (A · B)'</td><td class="p-2.5">0 only when ALL inputs are 1 (Universal gate)</td></tr>
+                    <tr><td class="p-2.5 font-semibold">NOR</td><td class="p-2.5 font-mono text-xs">Y = (A + B)'</td><td class="p-2.5">1 only when ALL inputs are 0 (Universal gate)</td></tr>
+                    <tr><td class="p-2.5 font-semibold">XOR</td><td class="p-2.5 font-mono text-xs">Y = A ⊕ B</td><td class="p-2.5">1 when inputs are DIFFERENT</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            `
+          }
+        ]
+      },
+      {
+        id: 'networking',
+        code: 'ICT/CU/NET/CR/02/6',
+        title: 'Perform Computer Networking',
+        shortTitle: 'Computer Networking',
+        icon: 'network',
+        color: 'indigo',
+        description: 'Learn the 7-layer OSI model, IPv4 subnetting, T568B RJ45 Ethernet crimping, and basic router/switch configuration.',
+        lessons: [
+          {
+            id: 'net-1',
+            title: 'T568B RJ45 Crimping Color Code Guide',
+            duration: '15 min',
+            type: 'CDACC Practical Lab',
+            summary: 'Exact pinout sequence for terminating Cat5e/Cat6 twisted pair Ethernet cables accurately.',
+            content: `
+              <h4 class="font-bold text-slate-900 dark:text-white mb-2">Standard T568B Pinout (Left to Right, Clip Facing Away)</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">A <strong>Straight-Through</strong> cable uses T568B on both ends (connects PC to Switch or Router). A <strong>Crossover</strong> cable uses T568A on one end and T568B on the other.</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                <div class="p-2.5 rounded-lg bg-orange-50 dark:bg-orange-950/40 border border-orange-300 dark:border-orange-700 text-xs font-semibold">1. White / Orange</div>
+                <div class="p-2.5 rounded-lg bg-orange-500 text-white text-xs font-semibold">2. Solid Orange</div>
+                <div class="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-xs font-semibold">3. White / Green</div>
+                <div class="p-2.5 rounded-lg bg-blue-600 text-white text-xs font-semibold">4. Solid Blue</div>
+                <div class="p-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-700 text-xs font-semibold">5. White / Blue</div>
+                <div class="p-2.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">6. Solid Green</div>
+                <div class="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-xs font-semibold">7. White / Brown</div>
+                <div class="p-2.5 rounded-lg bg-amber-800 text-white text-xs font-semibold">8. Solid Brown</div>
+              </div>
+              <ol class="text-sm text-slate-600 dark:text-slate-300 space-y-1.5 list-decimal pl-5">
+                <li>Strip about 2.5 cm of the outer PVC jacket without nicking internal copper wires.</li>
+                <li>Untwist and arrange pairs in the exact T568B order above.</li>
+                <li>Trim flat so roughly 1.2 cm of straight conductors remain.</li>
+                <li>Insert fully into the RJ45 connector ensuring the jacket sits under the strain-relief tab.</li>
+                <li>Crimp firmly with the crimping tool and test both ends with a LAN cable tester (LEDs 1–8 should light sequentially).</li>
+              </ol>
+            `
+          },
+          {
+            id: 'net-2',
+            title: 'The 7-Layer OSI Reference Model',
+            duration: '20 min',
+            type: 'Core Theory',
+            summary: 'Understand encapsulation, PDUs, protocols, and devices operating at each layer of the OSI model.',
+            content: `
+              <div class="space-y-2 text-sm">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span><strong>7. Application</strong> (HTTP, DNS, DHCP, FTP)</span><span class="text-xs font-mono text-brand-500">Data</span></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span><strong>6. Presentation</strong> (SSL/TLS, Encryption, JPEG)</span><span class="text-xs font-mono text-brand-500">Data</span></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span><strong>5. Session</strong> (NetBIOS, RPC, Dialog Control)</span><span class="text-xs font-mono text-brand-500">Data</span></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span><strong>4. Transport</strong> (TCP, UDP, Port Numbers)</span><span class="text-xs font-mono text-brand-500">Segment</span></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span><strong>3. Network</strong> (IPv4/IPv6, ICMP, <em>Routers</em>)</span><span class="text-xs font-mono text-brand-500">Packet</span></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span><strong>2. Data Link</strong> (MAC, Ethernet, <em>Switches</em>)</span><span class="text-xs font-mono text-brand-500">Frame</span></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span><strong>1. Physical</strong> (RJ45, Fiber, Hubs, Signals)</span><span class="text-xs font-mono text-brand-500">Bits</span></div>
+              </div>
+            `
+          },
+          {
+            id: 'net-3',
+            title: 'IPv4 Subnetting Basics (/24 to /26)',
+            duration: '20 min',
+            type: 'KNEC Focus',
+            summary: 'Quick formulas to calculate usable hosts, subnet masks, and network/broadcast addresses.',
+            content: `
+              <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">Formula for usable host IP addresses per subnet: <strong>2<sup>h</sup> - 2</strong> (where <em>h</em> is the number of host bits). We subtract 2 for the Network ID and Broadcast Address.</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-100 dark:bg-slate-800">
+                      <th class="p-2.5 rounded-tl-lg">CIDR</th>
+                      <th class="p-2.5">Subnet Mask</th>
+                      <th class="p-2.5">Block Size</th>
+                      <th class="p-2.5 rounded-tr-lg">Usable Hosts</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 dark:divide-slate-700 text-slate-600 dark:text-slate-300">
+                    <tr><td class="p-2.5 font-mono">/24</td><td class="p-2.5 font-mono">255.255.255.0</td><td class="p-2.5">256</td><td class="p-2.5 font-semibold">254</td></tr>
+                    <tr><td class="p-2.5 font-mono">/25</td><td class="p-2.5 font-mono">255.255.255.128</td><td class="p-2.5">128</td><td class="p-2.5 font-semibold">126</td></tr>
+                    <tr><td class="p-2.5 font-mono">/26</td><td class="p-2.5 font-mono">255.255.255.192</td><td class="p-2.5">64</td><td class="p-2.5 font-semibold">62</td></tr>
+                    <tr><td class="p-2.5 font-mono">/27</td><td class="p-2.5 font-mono">255.255.255.224</td><td class="p-2.5">32</td><td class="p-2.5 font-semibold">30</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            `
+          }
+        ]
+      },
+      {
+        id: 'software',
+        code: 'ICT/CU/OS/CR/03/6',
+        title: 'Install Computer Software',
+        shortTitle: 'Install Software',
+        icon: 'layers',
+        color: 'emerald',
+        description: 'Prepare bootable media, manage MBR/GPT disk partitioning, install OS & device drivers, and configure system backup & security.',
+        lessons: [
+          {
+            id: 'soft-1',
+            title: 'OS Installation & Disk Partitioning (GPT vs MBR)',
+            duration: '15 min',
+            type: 'Core Theory',
+            summary: 'Compare legacy BIOS/MBR with modern UEFI/GPT and learn clean Windows/Linux installation steps.',
+            content: `
+              <div class="grid sm:grid-cols-2 gap-3 mb-4">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <div class="font-bold text-sm mb-1">MBR (Legacy BIOS)</div>
+                  <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                    <li>Max disk size: <strong>2 TB</strong></li>
+                    <li>Max primary partitions: <strong>4</strong></li>
+                    <li>Older compatibility standard</li>
+                  </ul>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <div class="font-bold text-sm text-brand-600 dark:text-brand-400 mb-1">GPT (UEFI)</div>
+                  <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                    <li>Supports drives larger than <strong>2 TB</strong></li>
+                    <li>Up to <strong>128</strong> primary partitions</li>
+                    <li>Faster boot &amp; Secure Boot support</li>
+                  </ul>
+                </div>
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-300"><strong>Tip:</strong> Use Rufus or Ventoy to create a bootable USB drive matching your target PC's firmware mode (UEFI/GPT is standard for Windows 11 and modern laptops).</p>
+            `
+          },
+          {
+            id: 'soft-2',
+            title: 'Device Drivers, Backup & System Security',
+            duration: '15 min',
+            type: 'CDACC Practical Lab',
+            summary: 'Post-installation checklist: chipset drivers, Device Manager checks, restore points, and the 3-2-1 backup rule.',
+            content: `
+              <ol class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-decimal pl-5 mb-4">
+                <li><strong>Verify Drivers:</strong> Open <code>devmgmt.msc</code> (Device Manager). Any yellow exclamation mark indicates a missing or corrupted driver. Install <em>Chipset → Network → Display → Audio</em> in that order.</li>
+                <li><strong>Activate Security:</strong> Enable Firewall, update Windows Defender / Antivirus definitions, and install critical OS patches.</li>
+                <li><strong>Apply 3-2-1 Backup Strategy:</strong> Keep <strong>3</strong> copies of data, on <strong>2</strong> different media types, with <strong>1</strong> copy stored off-site (e.g., cloud storage).</li>
+              </ol>
+            `
+          }
+        ]
+      },
+      {
+        id: 'repair',
+        code: 'ICT/CU/RM/CR/04/6',
+        title: 'Apply Computer Repair & Maintenance',
+        shortTitle: 'Repair & Maintenance',
+        icon: 'wrench',
+        color: 'amber',
+        description: 'Diagnose hardware faults using POST beep codes, perform ESD-safe disassembly, and execute preventive maintenance schedules.',
+        lessons: [
+          {
+            id: 'rep-1',
+            title: 'Hardware Diagnostics & POST Beep Codes',
+            duration: '15 min',
+            type: 'Core Theory',
+            summary: 'Interpret Power-On Self-Test (POST) symptoms to isolate RAM, GPU, CPU, and PSU failures.',
+            content: `
+              <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">When a PC powers on, the BIOS/UEFI runs <strong>POST</strong> (Power-On Self-Test) before loading the OS. Use these symptoms to troubleshoot:</p>
+              <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc pl-5">
+                <li><strong>1 Short Beep:</strong> POST passed normally.</li>
+                <li><strong>Continuous / Repeated Beeps:</strong> Typically indicates faulty or unseated <strong>RAM (Memory)</strong>. Re-seat sticks and clean contacts carefully with an eraser.</li>
+                <li><strong>1 Long + 2/3 Short Beeps:</strong> Often points to a <strong>Graphics/Video Card (GPU)</strong> fault or loose display cable.</li>
+                <li><strong>No Power / Fans Don't Spin:</strong> Test the power cord, wall socket, and Power Supply Unit (PSU) using the paperclip test or PSU tester.</li>
+              </ul>
+            `
+          },
+          {
+            id: 'rep-2',
+            title: 'Preventive Maintenance & ESD Safety',
+            duration: '15 min',
+            type: 'CDACC Practical Lab',
+            summary: 'Keep lab computers reliable by preventing dust overheating, thermal throttling, and electrostatic discharge damage.',
+            content: `
+              <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc pl-5">
+                <li><strong>ESD Protection:</strong> Always wear an anti-static wrist strap grounded to the unpainted metal chassis before handling motherboards or RAM.</li>
+                <li><strong>Physical Cleaning:</strong> Use compressed air (short bursts) to blow dust out of heatsinks and fans. Hold fan blades still so they do not spin excessively and damage bearings.</li>
+                <li><strong>Thermal Paste:</strong> Replace dried thermal paste between the CPU and heatsink every 2–3 years to prevent overheating shutdowns.</li>
+              </ul>
+            `
+          }
+        ]
+      }
+    ];
+
+    const QUESTION_BANK = [
+      // Basic Electronics
+      {
+        id: 'q1', unitId: 'electronics',
+        question: 'How many diodes are used in a standard Full-Wave Bridge Rectifier?',
+        options: ['1 diode', '2 diodes', '4 diodes', '6 diodes'],
+        correct: 2,
+        explanation: 'A full-wave bridge rectifier uses 4 diodes arranged in a bridge configuration to convert both half-cycles of AC into pulsating DC.'
+      },
+      {
+        id: 'q2', unitId: 'electronics',
+        question: 'If the mains AC frequency in Kenya is 50 Hz, what is the output ripple frequency of a Full-Wave Bridge Rectifier?',
+        options: ['25 Hz', '50 Hz', '100 Hz', '200 Hz'],
+        correct: 2,
+        explanation: 'Because a full-wave rectifier inverts the negative half-cycle to positive, the ripple frequency doubles: 2 × 50 Hz = 100 Hz.'
+      },
+      {
+        id: 'q3', unitId: 'electronics',
+        question: 'Which digital multimeter setting must be used ONLY when power to the circuit is turned OFF?',
+        options: ['DC Voltage', 'AC Voltage', 'Resistance (Ω)', 'Frequency (Hz)'],
+        correct: 2,
+        explanation: 'Measuring resistance sends a small internal test current from the meter battery; external circuit power can damage the meter and give false readings.'
+      },
+      {
+        id: 'q4', unitId: 'electronics',
+        question: 'Which logic gate outputs HIGH (1) only when ALL of its inputs are HIGH (1)?',
+        options: ['OR gate', 'AND gate', 'XOR gate', 'NOR gate'],
+        correct: 1,
+        explanation: 'The AND gate (Y = A · B) requires every input to be 1 in order to output 1.'
+      },
+      // Networking
+      {
+        id: 'q5', unitId: 'networking',
+        question: 'In the T568B RJ45 wiring standard, what is the color of Pin 1 and Pin 2?',
+        options: ['White/Green & Green', 'White/Orange & Orange', 'White/Blue & Blue', 'White/Brown & Brown'],
+        correct: 1,
+        explanation: 'T568B starts with White/Orange on Pin 1 and Solid Orange on Pin 2.'
+      },
+      {
+        id: 'q6', unitId: 'networking',
+        question: 'Which OSI layer does a standard Layer 2 Ethernet Switch primarily operate on?',
+        options: ['Physical Layer (Layer 1)', 'Data Link Layer (Layer 2)', 'Network Layer (Layer 3)', 'Transport Layer (Layer 4)'],
+        correct: 1,
+        explanation: 'Ethernet switches forward frames using MAC addresses, which operate at the Data Link Layer (Layer 2).'
+      },
+      {
+        id: 'q7', unitId: 'networking',
+        question: 'How many usable host IP addresses are available in a /26 IPv4 subnet (255.255.255.192)?',
+        options: ['30', '62', '126', '254'],
+        correct: 1,
+        explanation: 'A /26 leaves 6 host bits. 2^6 - 2 = 64 - 2 = 62 usable host IP addresses.'
+      },
+      {
+        id: 'q8', unitId: 'networking',
+        question: 'Which protocol automatically assigns IP addresses, subnet masks, and default gateways to clients?',
+        options: ['DNS', 'HTTP', 'DHCP', 'SMTP'],
+        correct: 2,
+        explanation: 'DHCP (Dynamic Host Configuration Protocol) automatically leases IP configuration details to networked devices.'
+      },
+      // Software
+      {
+        id: 'q9', unitId: 'software',
+        question: 'What is the maximum number of primary partitions supported on a standard MBR disk?',
+        options: ['2', '4', '16', '128'],
+        correct: 1,
+        explanation: 'MBR supports up to 4 primary partitions (or 3 primary + 1 extended partition). GPT supports up to 128 primary partitions.'
+      },
+      {
+        id: 'q10', unitId: 'software',
+        question: 'What does the 3-2-1 backup rule recommend?',
+        options: [
+          '3 passwords, 2 antiviruses, 1 firewall',
+          '3 copies of data, 2 media types, 1 off-site copy',
+          '3 hard drives, 2 RAID arrays, 1 USB flash',
+          '3 daily backups, 2 weekly, 1 yearly'
+        ],
+        correct: 1,
+        explanation: 'The 3-2-1 rule ensures resilience against hardware failure, theft, and disaster by keeping 3 total copies across 2 different media with 1 off-site.'
+      },
+      // Repair & Maintenance
+      {
+        id: 'q11', unitId: 'repair',
+        question: 'What is the main purpose of wearing an anti-static (ESD) wrist strap when opening a desktop PC?',
+        options: [
+          'To protect the technician from 240V mains shock',
+          'To safely discharge static electricity and protect delicate components',
+          'To improve cooling airflow inside the case',
+          'To clean dust off the motherboard'
+        ],
+        correct: 1,
+        explanation: 'Electrostatic discharge (ESD) can permanently damage sensitive CMOS chips like RAM and CPUs even if the shock is too small to feel.'
+      },
+      {
+        id: 'q12', unitId: 'repair',
+        question: 'During startup, a PC emits repeated continuous beeps and shows no display. What is the most likely cause?',
+        options: ['Loose mouse cable', 'Faulty or unseated RAM module', 'Full hard disk', 'Missing printer driver'],
+        correct: 1,
+        explanation: 'Repeated or continuous POST beeps commonly indicate a RAM detection or seating issue.'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * Modular State Store (`academyStore`)
+     * Persists automatically to localStorage.
+     * Supabase-ready hooks are included so you can plug in your keys later.
+     * =========================================================================
+     */
+    const academyStore = {
+      STORAGE_KEY: 'denno_lux_ict_academy_v2',
+      state: {
+        user: {
+          name: 'ICT Learner',
+          email: '',
+          streak: 3,
+          lastActiveUnitId: 'electronics',
+          darkMode: false
+        },
+        completedLessons: [], // array of lesson IDs
+        examHistory: [],      // array of { id, unitId, title, score, total, pct, date }
+        supabase: {
+          url: '',
+          anonKey: ''
+        }
+      },
+
+      load() {
+        try {
+          const saved = localStorage.getItem(this.STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            this.state = {
+              ...this.state,
+              ...parsed,
+              user: { ...this.state.user, ...(parsed.user || {}) },
+              supabase: { ...this.state.supabase, ...(parsed.supabase || {}) }
+            };
+          }
+        } catch (err) {
+          console.warn('Could not load saved state:', err);
+        }
+        this.applyTheme();
+      },
+
+      save() {
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state));
+        } catch (err) {
+          console.warn('Could not save state:', err);
+        }
+        // Optional Supabase cloud sync hook
+        this.syncToSupabase();
+      },
+
+      applyTheme() {
+        if (this.state.user.darkMode) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      },
+
+      /**
+       * Supabase Integration Hook (Ready for upgrade)
+       * To enable live cloud sync later:
+       * 1. Include <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>
+       * 2. Fill in Supabase URL & Anon Key in Settings
+       * 3. Uncomment the upsert call below
+       */
+      syncToSupabase() {
+        if (!this.state.supabase.url || !this.state.supabase.anonKey) return;
+        // Example hook:
+        // const client = window.supabase.createClient(this.state.supabase.url, this.state.supabase.anonKey);
+        // client.from('learner_progress').upsert({ email: this.state.user.email, data: this.state });
+      },
+
+      getTotalLessons() {
+        return UNITS_DATA.reduce((acc, u) => acc + u.lessons.length, 0);
+      },
+
+      getUnitProgress(unitId) {
+        const unit = UNITS_DATA.find(u => u.id === unitId);
+        if (!unit) return { completed: 0, total: 0, pct: 0 };
+        const completed = unit.lessons.filter(l => this.state.completedLessons.includes(l.id)).length;
+        const total = unit.lessons.length;
+        return { completed, total, pct: total ? Math.round((completed / total) * 100) : 0 };
+      },
+
+      getOverallProgressPct() {
+        const total = this.getTotalLessons();
+        return total ? Math.round((this.state.completedLessons.length / total) * 100) : 0;
+      },
+
+      getBestScoreForUnit(unitId) {
+        const attempts = this.state.examHistory.filter(e => e.unitId === unitId);
+        if (!attempts.length) return null;
+        return Math.max(...attempts.map(e => e.pct));
+      },
+
+      getAverageScore() {
+        if (!this.state.examHistory.length) return 0;
+        const sum = this.state.examHistory.reduce((acc, e) => acc + e.pct, 0);
+        return Math.round(sum / this.state.examHistory.length);
+      },
+
+      getUserPoints() {
+        const lessonPts = this.state.completedLessons.length * 50;
+        const examPts = this.state.examHistory.reduce((acc, e) => acc + (e.score * 25), 0);
+        return lessonPts + examPts;
+      },
+
+      isCertificateUnlocked(unitId) {
+        const prog = this.getUnitProgress(unitId);
+        const bestScore = this.getBestScoreForUnit(unitId);
+        return prog.pct === 100 || (bestScore !== null && bestScore >= 60);
+      },
+
+      toggleLesson(lessonId) {
+        const idx = this.state.completedLessons.indexOf(lessonId);
+        if (idx === -1) {
+          this.state.completedLessons.push(lessonId);
+          app.toast('Lesson marked complete! +50 XP', 'success');
+        } else {
+          this.state.completedLessons.splice(idx, 1);
+          app.toast('Lesson marked incomplete', 'info');
+        }
+        this.save();
+      },
+
+      resetAll() {
+        localStorage.removeItem(this.STORAGE_KEY);
+        this.state = {
+          user: { name: 'ICT Learner', email: '', streak: 1, lastActiveUnitId: 'electronics', darkMode: false },
+          completedLessons: [],
+          examHistory: [],
+          supabase: { url: '', anonKey: '' }
+        };
+        this.applyTheme();
+        app.toast('All progress has been reset', 'info');
+      }
+    };
+
+    /**
+     * =========================================================================
+     * Application Controller & View Renderer
+     * =========================================================================
+     */
+    const app = {
+      currentView: 'dashboard',
+      activeUnitId: 'electronics',
+      activeLessonId: null,
+      examState: null,
+      examTimerInterval: null,
+
+      navItems: [
+        { id: 'dashboard', label: 'Home', icon: 'home' },
+        { id: 'modules', label: 'Study', icon: 'book-open' },
+        { id: 'exams', label: 'Exams', icon: 'clipboard-check' },
+        { id: 'progress', label: 'Progress', icon: 'bar-chart-3' },
+        { id: 'certificates', label: 'Certs', icon: 'award' },
+        { id: 'settings', label: 'Settings', icon: 'settings' }
+      ],
+
+      init() {
+        academyStore.load();
+        this.renderNavigation();
+        this.updateUserChrome();
+        this.navigate('dashboard');
+      },
+
+      renderNavigation() {
+        const desktopNav = document.getElementById('desktop-nav');
+        const mobileNav = document.getElementById('mobile-nav');
+
+        desktopNav.innerHTML = this.navItems.map(item => `
+          <button onclick="app.navigate('${item.id}')" data-nav="${item.id}" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+            <span>${item.label === 'Home' ? 'Dashboard' : item.label === 'Certs' ? 'Certificates' : item.label === 'Study' ? 'Study Modules' : item.label === 'Exams' ? 'Practice Exams' : item.label}</span>
+          </button>
+        `).join('');
+
+        // Mobile bottom nav shows 5 crisp items (Settings is accessible in mobile header)
+        mobileNav.innerHTML = this.navItems.filter(i => i.id !== 'settings').map(item => `
+          <button onclick="app.navigate('${item.id}')" data-nav="${item.id}" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-medium transition">
+            <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+            <span>${item.label}</span>
+          </button>
+        `).join('');
+
+        lucide.createIcons();
+      },
+
+      updateActiveNavHighlight() {
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.nav === this.currentView;
+          btn.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+            active
+              ? 'bg-brand-500 text-white shadow-sm shadow-brand-500/25'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+          }`;
+        });
+        document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+          const active = btn.dataset.nav === this.currentView;
+          btn.className = `nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-semibold transition ${
+            active ? 'text-brand-500' : 'text-slate-500 dark:text-slate-400'
+          }`;
+        });
+      },
+
+      updateUserChrome() {
+        const name = academyStore.state.user.name || 'ICT Learner';
+        const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'DL';
+        document.getElementById('sidebar-username').textContent = name;
+        document.getElementById('sidebar-avatar').textContent = initials;
+        document.getElementById('mobile-avatar').textContent = initials;
+        document.getElementById('topbar-streak').textContent = `${academyStore.state.user.streak} Day Streak`;
+
+        const hasSupabase = Boolean(academyStore.state.supabase.url && academyStore.state.supabase.anonKey);
+        document.getElementById('sync-label').textContent = hasSupabase ? 'Supabase Ready' : 'Local Storage';
+        document.getElementById('sync-dot').className = `w-1.5 h-1.5 rounded-full inline-block ${hasSupabase ? 'bg-brand-500' : 'bg-emerald-500'}`;
+      },
+
+      toggleDarkMode() {
+        academyStore.state.user.darkMode = !academyStore.state.user.darkMode;
+        academyStore.applyTheme();
+        academyStore.save();
+        lucide.createIcons();
+      },
+
+      navigate(view, params = {}) {
+        // Stop exam timer if leaving an active exam
+        if (this.examTimerInterval && view !== 'exams') {
+          clearInterval(this.examTimerInterval);
+          this.examTimerInterval = null;
+        }
+        this.currentView = view;
+        if (params.unitId) {
+          this.activeUnitId = params.unitId;
+          academyStore.state.user.lastActiveUnitId = params.unitId;
+          academyStore.save();
+        }
+        if (params.lessonId) this.activeLessonId = params.lessonId;
+
+        const titles = {
+          dashboard: 'Dashboard',
+          modules: 'Study Modules',
+          exams: 'KNEC & CDACC Practice Exams',
+          progress: 'Progress & Leaderboard',
+          certificates: 'Completion Certificates',
+          settings: 'Settings & Sync'
+        };
+        document.getElementById('topbar-title').textContent = titles[view] || 'Dashboard';
+        this.updateActiveNavHighlight();
+        this.updateUserChrome();
+
+        const container = document.getElementById('app-view');
+        container.classList.remove('fade-in');
+        void container.offsetWidth; // trigger reflow
+        container.classList.add('fade-in');
+
+        switch (view) {
+          case 'dashboard': this.renderDashboard(container); break;
+          case 'modules': this.renderModules(container); break;
+          case 'exams': this.renderExams(container); break;
+          case 'progress': this.renderProgress(container); break;
+          case 'certificates': this.renderCertificates(container); break;
+          case 'settings': this.renderSettings(container); break;
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        lucide.createIcons();
+      },
+
+      /** 1. DASHBOARD VIEW */
+      renderDashboard(el) {
+        const user = academyStore.state.user;
+        const overallPct = academyStore.getOverallProgressPct();
+        const totalLessons = academyStore.getTotalLessons();
+        const completedCount = academyStore.state.completedLessons.length;
+        const avgScore = academyStore.getAverageScore();
+        const lastUnit = UNITS_DATA.find(u => u.id === user.lastActiveUnitId) || UNITS_DATA[0];
+        const lastUnitProg = academyStore.getUnitProgress(lastUnit.id);
+
+        el.innerHTML = `
+          <!-- Welcome Banner -->
+          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-brand-800 text-white p-6 md:p-8 shadow-lg shadow-brand-500/15 mb-6">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-semibold mb-3">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> TVET CDACC &amp; KNEC Level 6
+                </div>
+                <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight mb-1.5">Welcome back, ${this.escapeHtml(user.name)}!</h2>
+                <p class="text-blue-100 text-sm max-w-xl">Continue mastering your ICT Technician Level 6 practical labs and exam readiness at your own pace.</p>
+              </div>
+              <button onclick="app.navigate('exams')" class="self-start md:self-center inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-brand-700 font-bold text-sm shadow hover:bg-blue-50 transition shrink-0">
+                <i data-lucide="play-circle" class="w-4 h-4"></i> Take Practice Exam
+              </button>
+            </div>
+            <!-- Overall Progress Bar -->
+            <div class="relative z-10 mt-6 pt-5 border-t border-white/15">
+              <div class="flex items-center justify-between text-xs font-semibold mb-2">
+                <span>Overall Syllabus Completion</span>
+                <span>${overallPct}% (${completedCount}/${totalLessons} Lessons)</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+                <div class="h-full bg-white rounded-full transition-all duration-500" style="width:${overallPct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Modules Done</span>
+                <div class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-brand-500 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold">${completedCount}<span class="text-sm font-medium text-slate-400">/${totalLessons}</span></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Avg Exam Score</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold">${avgScore}%</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Study Streak</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-500 flex items-center justify-center"><i data-lucide="flame" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold">${user.streak} <span class="text-sm font-medium text-slate-400">days</span></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">XP Earned</span>
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-500 flex items-center justify-center"><i data-lucide="zap" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold">${academyStore.getUserPoints()}</div>
+            </div>
+          </div>
+
+          <!-- Quick Continue Card -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-500 flex items-center justify-center shrink-0">
+                <i data-lucide="${lastUnit.icon}" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="text-xs font-semibold text-brand-500 uppercase tracking-wide">Continue Learning</div>
+                <div class="font-bold text-base">${lastUnit.title}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">${lastUnitProg.completed} of ${lastUnitProg.total} lessons completed (${lastUnitProg.pct}%)</div>
+              </div>
+            </div>
+            <button onclick="app.navigate('modules', { unitId: '${lastUnit.id}' })" class="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition inline-flex items-center justify-center gap-2 shrink-0">
+              Open Unit <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Core Units Grid -->
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold">Core Level 6 Units</h3>
+            <button onclick="app.navigate('modules')" class="text-xs font-semibold text-brand-500 hover:underline">View All</button>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            ${UNITS_DATA.map(unit => {
+              const prog = academyStore.getUnitProgress(unit.id);
+              const best = academyStore.getBestScoreForUnit(unit.id);
+              return `
+                <div onclick="app.navigate('modules', { unitId: '${unit.id}' })" class="group cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500/60 rounded-2xl p-5 transition shadow-sm hover:shadow-md">
+                  <div class="flex items-start justify-between gap-3 mb-3">
+                    <div class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 group-hover:bg-brand-500 group-hover:text-white text-brand-600 dark:text-brand-400 flex items-center justify-center transition">
+                      <i data-lucide="${unit.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-[11px] font-mono px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${unit.code}</span>
+                  </div>
+                  <h4 class="font-bold text-base mb-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition">${unit.title}</h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 line-clamp-2">${unit.description}</p>
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                      <span class="text-slate-600 dark:text-slate-300">${prog.pct}% Complete</span>
+                      <span class="text-slate-400">${best !== null ? `Best Exam: ${best}%` : `${prog.total} Lessons`}</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                      <div class="h-full bg-brand-500 rounded-full transition-all duration-300" style="width:${prog.pct}%"></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      },
+
+      /** 2. STUDY MODULES VIEW */
+      renderModules(el) {
+        const unit = UNITS_DATA.find(u => u.id === this.activeUnitId) || UNITS_DATA[0];
+        if (!this.activeLessonId || !unit.lessons.some(l => l.id === this.activeLessonId)) {
+          this.activeLessonId = unit.lessons[0].id;
+        }
+        const lesson = unit.lessons.find(l => l.id === this.activeLessonId);
+        const isDone = academyStore.state.completedLessons.includes(lesson.id);
+        const prog = academyStore.getUnitProgress(unit.id);
+
+        el.innerHTML = `
+          <!-- Unit Selector Tabs -->
+          <div class="flex gap-2 overflow-x-auto pb-2 mb-5 no-scrollbar">
+            ${UNITS_DATA.map(u => `
+              <button onclick="app.navigate('modules', { unitId: '${u.id}' })" class="px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition ${
+                u.id === unit.id
+                  ? 'bg-brand-500 text-white border-brand-500 shadow-sm'
+                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-brand-400'
+              }">
+                ${u.shortTitle}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="grid lg:grid-cols-3 gap-6">
+            <!-- Left Lesson List -->
+            <div class="lg:col-span-1 space-y-3">
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                <div class="text-xs font-mono text-slate-400 mb-1">${unit.code}</div>
+                <h3 class="font-bold text-base mb-2">${unit.title}</h3>
+                <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                  <span>Unit Progress</span>
+                  <span>${prog.pct}%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-4">
+                  <div class="h-full bg-brand-500 rounded-full transition-all" style="width:${prog.pct}%"></div>
+                </div>
+                <div class="space-y-2">
+                  ${unit.lessons.map((l, idx) => {
+                    const done = academyStore.state.completedLessons.includes(l.id);
+                    const active = l.id === lesson.id;
+                    return `
+                      <button onclick="app.selectLesson('${l.id}')" class="w-full text-left p-3 rounded-xl border transition flex items-start gap-3 ${
+                        active
+                          ? 'bg-brand-50 dark:bg-brand-950/40 border-brand-500/60'
+                          : 'bg-slate-50 dark:bg-slate-800/50 border-transparent hover:border-slate-200 dark:hover:border-slate-700'
+                      }">
+                        <div class="mt-0.5 shrink-0 ${done ? 'text-emerald-500' : 'text-slate-400'}">
+                          <i data-lucide="${done ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-xs font-semibold ${active ? 'text-brand-600 dark:text-brand-400' : 'text-slate-800 dark:text-slate-200'}">${idx + 1}. ${l.title}</div>
+                          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${l.type} • ${l.duration}</div>
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                <button onclick="app.startExam('${unit.id}')" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-brand-600 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+                  <i data-lucide="clipboard-check" class="w-4 h-4"></i> Practice Exam: ${unit.shortTitle}
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Lesson Content Reader -->
+            <div class="lg:col-span-2">
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 md:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="px-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-300 text-xs font-semibold">${lesson.type}</span>
+                  <span class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${lesson.duration}</span>
+                </div>
+                <h2 class="text-xl md:text-2xl font-extrabold tracking-tight mb-2">${lesson.title}</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 pb-5 border-b border-slate-100 dark:border-slate-800">${lesson.summary}</p>
+
+                <div class="prose dark:prose-invert max-w-none leading-relaxed">
+                  ${lesson.content}
+                </div>
+
+                <!-- Action Footer -->
+                <div class="mt-8 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <button onclick="academyStore.toggleLesson('${lesson.id}'); app.renderModules(document.getElementById('app-view')); lucide.createIcons();" class="px-5 py-3 rounded-xl font-bold text-sm transition inline-flex items-center justify-center gap-2 ${
+                    isDone
+                      ? 'bg-emerald-500 hover:bg-emerald-600 text-white'
+                      : 'bg-brand-500 hover:bg-brand-600 text-white shadow-sm'
+                  }">
+                    <i data-lucide="${isDone ? 'check-circle-2' : 'check'}" class="w-4 h-4"></i>
+                    ${isDone ? 'Lesson Completed' : 'Mark Lesson Complete'}
+                  </button>
+                  <button onclick="app.navigate('certificates')" class="text-xs font-semibold text-slate-500 hover:text-brand-500 transition inline-flex items-center justify-center gap-1">
+                    <i data-lucide="award" class="w-4 h-4"></i> Check Certificate Status
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      selectLesson(lessonId) {
+        this.activeLessonId = lessonId;
+        this.renderModules(document.getElementById('app-view'));
+        lucide.createIcons();
+      },
+
+      /** 3. PRACTICE EXAMS VIEW */
+      renderExams(el) {
+        if (this.examState) {
+          if (this.examState.submitted) {
+            this.renderExamResults(el);
+          } else {
+            this.renderActiveExam(el);
+          }
+          return;
+        }
+
+        const history = [...academyStore.state.examHistory].reverse().slice(0, 5);
+        el.innerHTML = `
+          <div class="mb-6">
+            <h2 class="text-xl font-extrabold mb-1">KNEC &amp; CDACC Practice Exams</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Select a unit quiz or take the full mixed Level 6 mock exam. Score 60% or higher to unlock that unit's certificate.</p>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+            <!-- Mixed Mock Exam Card -->
+            <div class="bg-gradient-to-br from-brand-500 to-brand-700 text-white rounded-2xl p-5 flex flex-col justify-between shadow-md">
+              <div>
+                <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold mb-3">Recommended</div>
+                <h3 class="font-bold text-lg mb-1">Mixed Level 6 Mock Exam</h3>
+                <p class="text-xs text-blue-100 mb-4">${QUESTION_BANK.length} Questions • All 4 Core Units • 15 Minutes</p>
+              </div>
+              <button onclick="app.startExam('mixed')" class="w-full py-2.5 rounded-xl bg-white text-brand-700 font-bold text-sm hover:bg-blue-50 transition">
+                Start Mock Exam
+              </button>
+            </div>
+
+            ${UNITS_DATA.map(u => {
+              const count = QUESTION_BANK.filter(q => q.unitId === u.id).length;
+              const best = academyStore.getBestScoreForUnit(u.id);
+              return `
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-brand-500 flex items-center justify-center"><i data-lucide="${u.icon}" class="w-5 h-5"></i></div>
+                      ${best !== null ? `<span class="text-xs font-bold px-2 py-0.5 rounded-full ${best >= 60 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-50 text-amber-700'}">Best: ${best}%</span>` : ''}
+                    </div>
+                    <h3 class="font-bold text-base mb-1">${u.title}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">${count} Questions • ${Math.max(5, count * 2)} Minutes</p>
+                  </div>
+                  <button onclick="app.startExam('${u.id}')" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-brand-500 text-white font-semibold text-sm transition">
+                    Start Quiz
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Past Attempts -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+            <h3 class="font-bold text-base mb-3">Recent Exam History</h3>
+            ${history.length === 0 ? `<p class="text-sm text-slate-500 dark:text-slate-400">No exam attempts yet. Take your first practice exam above!</p>` : `
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${history.map(h => `
+                  <div class="py-3 flex items-center justify-between gap-4 text-sm">
+                    <div>
+                      <div class="font-semibold">${h.title}</div>
+                      <div class="text-xs text-slate-500 dark:text-slate-400">${h.date}</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="font-bold ${h.pct >= 60 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}">${h.pct}% (${h.score}/${h.total})</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${h.pct >= 60 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'}">${h.pct >= 60 ? 'PASS' : 'RETRY'}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      },
+
+      startExam(unitId) {
+        const questions = unitId === 'mixed'
+          ? [...QUESTION_BANK]
+          : QUESTION_BANK.filter(q => q.unitId === unitId);
+        const title = unitId === 'mixed'
+          ? 'Mixed Level 6 Mock Exam'
+          : (UNITS_DATA.find(u => u.id === unitId)?.title || 'Practice Exam');
+        const durationSec = unitId === 'mixed' ? 15 * 60 : Math.max(5, questions.length * 2) * 60;
+
+        this.examState = {
+          unitId,
+          title,
+          questions,
+          currentIndex: 0,
+          answers: {},
+          timeLeft: durationSec,
+          submitted: false
+        };
+
+        this.currentView = 'exams';
+        this.updateActiveNavHighlight();
+        this.startExamTimer();
+        this.renderActiveExam(document.getElementById('app-view'));
+        lucide.createIcons();
+      },
+
+      startExamTimer() {
+        if (this.examTimerInterval) clearInterval(this.examTimerInterval);
+        this.examTimerInterval = setInterval(() => {
+          if (!this.examState || this.examState.submitted) {
+            clearInterval(this.examTimerInterval);
+            return;
+          }
+          this.examState.timeLeft--;
+          const timerEl = document.getElementById('exam-timer');
+          if (timerEl) {
+            const m = Math.floor(this.examState.timeLeft / 60).toString().padStart(2, '0');
+            const s = (this.examState.timeLeft % 60).toString().padStart(2, '0');
+            timerEl.textContent = `${m}:${s}`;
+          }
+          if (this.examState.timeLeft <= 0) {
+            this.submitExam();
+          }
+        }, 1000);
+      },
+
+      renderActiveExam(el) {
+        const st = this.examState;
+        const q = st.questions[st.currentIndex];
+        const m = Math.floor(st.timeLeft / 60).toString().padStart(2, '0');
+        const s = (st.timeLeft % 60).toString().padStart(2, '0');
+        const answeredCount = Object.keys(st.answers).length;
+        const pct = Math.round(((st.currentIndex + 1) / st.questions.length) * 100);
+
+        el.innerHTML = `
+          <div class="max-w-3xl mx-auto">
+            <!-- Header Bar -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 mb-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold text-brand-500">${st.title}</div>
+                <div class="text-sm font-bold">Question ${st.currentIndex + 1} of ${st.questions.length}</div>
+              </div>
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-mono font-bold text-sm">
+                <i data-lucide="timer" class="w-4 h-4"></i>
+                <span id="exam-timer">${m}:${s}</span>
+              </div>
+            </div>
+
+            <!-- Question Navigator Pills -->
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              ${st.questions.map((item, idx) => {
+                const isAnswered = st.answers[item.id] !== undefined;
+                const isCurrent = idx === st.currentIndex;
+                return `<button onclick="app.examState.currentIndex=${idx}; app.renderActiveExam(document.getElementById('app-view')); lucide.createIcons();" class="w-8 h-8 rounded-lg text-xs font-bold transition ${
+                  isCurrent ? 'bg-brand-500 text-white shadow' :
+                  isAnswered ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' :
+                  'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500'
+                }">${idx + 1}</button>`;
+              }).join('')}
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 mb-4">
+              <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-5">
+                <div class="h-full bg-brand-500 transition-all" style="width:${pct}%"></div>
+              </div>
+              <h3 class="text-lg font-bold mb-5 leading-snug">${q.question}</h3>
+              <div class="space-y-2.5">
+                ${q.options.map((opt, oIdx) => {
+                  const selected = st.answers[q.id] === oIdx;
+                  return `
+                    <button onclick="app.selectExamOption('${q.id}', ${oIdx})" class="w-full text-left p-4 rounded-xl border-2 text-sm font-medium transition flex items-center gap-3 ${
+                      selected
+                        ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-200'
+                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                    }">
+                      <span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold shrink-0 ${
+                        selected ? 'bg-brand-500 border-brand-500 text-white' : 'border-slate-300 dark:border-slate-600'
+                      }">${String.fromCharCode(65 + oIdx)}</span>
+                      <span>${opt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Bottom Controls -->
+            <div class="flex items-center justify-between gap-3">
+              <button onclick="if(app.examState.currentIndex>0){app.examState.currentIndex--; app.renderActiveExam(document.getElementById('app-view')); lucide.createIcons();}" ${st.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-semibold disabled:opacity-40">
+                Previous
+              </button>
+              <span class="text-xs text-slate-500">${answeredCount}/${st.questions.length} answered</span>
+              ${st.currentIndex < st.questions.length - 1 ? `
+                <button onclick="app.examState.currentIndex++; app.renderActiveExam(document.getElementById('app-view')); lucide.createIcons();" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold">
+                  Next
+                </button>
+              ` : `
+                <button onclick="app.submitExam()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
+                  Submit Exam
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      },
+
+      selectExamOption(qId, oIdx) {
+        this.examState.answers[qId] = oIdx;
+        this.renderActiveExam(document.getElementById('app-view'));
+        lucide.createIcons();
+      },
+
+      submitExam() {
+        if (!this.examState) return;
+        clearInterval(this.examTimerInterval);
+        this.examTimerInterval = null;
+
+        let score = 0;
+        this.examState.questions.forEach(q => {
+          if (this.examState.answers[q.id] === q.correct) score++;
+        });
+        const total = this.examState.questions.length;
+        const pct = Math.round((score / total) * 100);
+        this.examState.submitted = true;
+        this.examState.score = score;
+        this.examState.pct = pct;
+
+        academyStore.state.examHistory.push({
+          id: 'ex-' + Date.now(),
+          unitId: this.examState.unitId,
+          title: this.examState.title,
+          score,
+          total,
+          pct,
+          date: new Date().toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' })
+        });
+        academyStore.save();
+        this.toast(`Exam graded: ${pct}% (${pct >= 60 ? 'PASSED' : 'Keep practicing'})`, pct >= 60 ? 'success' : 'info');
+        this.renderExamResults(document.getElementById('app-view'));
+        lucide.createIcons();
+      },
+
+      renderExamResults(el) {
+        const st = this.examState;
+        const passed = st.pct >= 60;
+        el.innerHTML = `
+          <div class="max-w-3xl mx-auto">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 md:p-8 text-center mb-6">
+              <div class="w-16 h-16 rounded-full mx-auto mb-3 flex items-center justify-center ${passed ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400' : 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400'}">
+                <i data-lucide="${passed ? 'award' : 'rotate-ccw'}" class="w-8 h-8"></i>
+              </div>
+              <div class="inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 ${passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                ${passed ? 'PASSED' : 'NEEDS REVISION'}
+              </div>
+              <h2 class="text-3xl font-extrabold mb-1">${st.pct}%</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">You answered <strong>${st.score} out of ${st.questions.length}</strong> questions correctly on ${st.title}.</p>
+              <div class="flex flex-wrap items-center justify-center gap-3">
+                <button onclick="app.examState=null; app.navigate('exams')" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold">Back to Exams</button>
+                ${passed ? `<button onclick="app.examState=null; app.navigate('certificates')" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-sm font-bold">View Certificate</button>` : ''}
+              </div>
+            </div>
+
+            <h3 class="font-bold text-base mb-3">Detailed Answer Review</h3>
+            <div class="space-y-3">
+              ${st.questions.map((q, idx) => {
+                const userAns = st.answers[q.id];
+                const isCorrect = userAns === q.correct;
+                return `
+                  <div class="bg-white dark:bg-slate-900 border ${isCorrect ? 'border-emerald-200 dark:border-emerald-800/70' : 'border-rose-200 dark:border-rose-800/70'} rounded-2xl p-5">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                      <span class="font-bold text-sm">${idx + 1}. ${q.question}</span>
+                      <span class="text-xs font-bold shrink-0 ${isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${isCorrect ? 'Correct' : 'Incorrect'}</span>
+                    </div>
+                    <div class="text-xs space-y-1 mb-3">
+                      <div class="${isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}"><strong>Your Answer:</strong> ${userAns !== undefined ? q.options[userAns] : 'Not answered'}</div>
+                      ${!isCorrect ? `<div class="text-emerald-700 dark:text-emerald-400"><strong>Correct Answer:</strong> ${q.options[q.correct]}</div>` : ''}
+                    </div>
+                    <div class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl">
+                      <strong>Explanation:</strong> ${q.explanation}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      /** 4. PROGRESS & LEADERBOARD VIEW */
+      renderProgress(el) {
+        const userPts = academyStore.getUserPoints();
+        const leaderboard = [
+          { name: 'Brian Kiprop', campus: 'Eldoret National Poly', xp: 750, isMe: false },
+          { name: 'Faith Wanjiku', campus: 'Kabete National Poly', xp: 620, isMe: false },
+          { name: academyStore.state.user.name + ' (You)', campus: 'Your Live Rank', xp: userPts, isMe: true },
+          { name: 'Dennis Ochieng', campus: 'Kisumu National Poly', xp: 340, isMe: false },
+          { name: 'Mercy Chebet', campus: 'Rift Valley TTI', xp: 210, isMe: false }
+        ].sort((a, b) => b.xp - a.xp);
+
+        el.innerHTML = `
+          <div class="grid lg:grid-cols-2 gap-6">
+            <!-- Unit Breakdown -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+              <h3 class="font-bold text-base mb-1">Unit Completion Breakdown</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Track both study notes and best exam scores.</p>
+              <div class="space-y-4">
+                ${UNITS_DATA.map(u => {
+                  const prog = academyStore.getUnitProgress(u.id);
+                  const best = academyStore.getBestScoreForUnit(u.id);
+                  return `
+                    <div>
+                      <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                        <span>${u.title}</span>
+                        <span>${prog.pct}% ${best !== null ? `• Exam ${best}%` : ''}</span>
+                      </div>
+                      <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-brand-500 rounded-full transition-all" style="width:${prog.pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Sample Peer Leaderboard -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="font-bold text-base">Peer Leaderboard</h3>
+                <span class="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Sample Data</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Earn +50 XP per lesson and +25 XP per correct exam answer.</p>
+              <div class="space-y-2.5">
+                ${leaderboard.map((row, idx) => `
+                  <div class="p-3 rounded-xl flex items-center justify-between gap-3 border ${
+                    row.isMe
+                      ? 'bg-brand-50 dark:bg-brand-950/40 border-brand-500/50'
+                      : 'bg-slate-50 dark:bg-slate-800/40 border-transparent'
+                  }">
+                    <div class="flex items-center gap-3">
+                      <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ${
+                        idx === 0 ? 'bg-amber-400 text-slate-900' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                      }">${idx + 1}</div>
+                      <div>
+                        <div class="text-sm font-bold">${this.escapeHtml(row.name)}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">${row.campus}</div>
+                      </div>
+                    </div>
+                    <div class="text-sm font-extrabold text-brand-600 dark:text-brand-400">${row.xp} XP</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /** 5. CERTIFICATES VIEW */
+      renderCertificates(el) {
+        const activeCertUnit = UNITS_DATA.find(u => u.id === this.activeUnitId) || UNITS_DATA[0];
+        const unlocked = academyStore.isCertificateUnlocked(activeCertUnit.id);
+        const dateStr = new Date().toLocaleDateString('en-KE', { day: 'numeric', month: 'long', year: 'numeric' });
+        const verifyId = `DLX-${activeCertUnit.id.substring(0,3).toUpperCase()}-2026-06`;
+
+        el.innerHTML = `
+          <div class="mb-5 no-print">
+            <h2 class="text-xl font-extrabold mb-1">Completion Certificates</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Complete all lessons in a unit OR score 60%+ in its practice exam to unlock your printable digital certificate.</p>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 no-print">
+            ${UNITS_DATA.map(u => {
+              const isOpen = academyStore.isCertificateUnlocked(u.id);
+              const selected = u.id === activeCertUnit.id;
+              return `
+                <button onclick="app.activeUnitId='${u.id}'; app.renderCertificates(document.getElementById('app-view')); lucide.createIcons();" class="text-left p-4 rounded-2xl border transition ${
+                  selected ? 'border-brand-500 bg-brand-50/50 dark:bg-brand-950/30' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+                }">
+                  <div class="flex items-center justify-between mb-2">
+                    <i data-lucide="${isOpen ? 'award' : 'lock'}" class="w-5 h-5 ${isOpen ? 'text-emerald-500' : 'text-slate-400'}"></i>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isOpen ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${isOpen ? 'Unlocked' : 'Locked'}</span>
+                  </div>
+                  <div class="font-bold text-sm">${u.shortTitle}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${unlocked ? `
+            <div class="flex justify-end mb-3 no-print">
+              <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold shadow-sm transition">
+                <i data-lucide="printer" class="w-4 h-4"></i> Print / Save as PDF
+              </button>
+            </div>
+            <!-- Printable Certificate Canvas -->
+            <div id="certificate-print-area" class="bg-white text-slate-900 border-8 border-double border-brand-600 rounded-2xl p-8 md:p-14 shadow-xl text-center relative overflow-hidden">
+              <div class="flex items-center justify-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-brand-500 flex items-center justify-center">
+                  <svg viewBox="0 0 36 36" fill="none" class="w-8 h-8" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="4" y="6" width="28" height="20" rx="3.5" fill="white"/>
+                    <rect x="6.5" y="8.5" width="23" height="15" rx="2" fill="#0066FF"/>
+                    <path d="M12 12H24V14.5H19.4V21.5H16.6V14.5H12V12Z" fill="white"/>
+                    <path d="M14 28H22" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M18 26V28" stroke="white" stroke-width="2.5"/>
+                  </svg>
+                </div>
+                <div class="text-left leading-tight">
+                  <div class="font-extrabold text-xl tracking-tight text-slate-900">DENNO LUX</div>
+                  <div class="text-xs font-bold tracking-widest text-brand-500 uppercase">ICT Academy</div>
+                </div>
+              </div>
+              <div class="text-xs font-bold tracking-[0.25em] uppercase text-slate-400 mb-2">Certificate of Achievement</div>
+              <p class="text-sm text-slate-500 mb-4">This is proudly presented to</p>
+              <div class="text-3xl md:text-4xl font-extrabold text-brand-700 border-b-2 border-slate-200 inline-block px-8 pb-2 mb-5">
+                ${this.escapeHtml(academyStore.state.user.name)}
+              </div>
+              <p class="text-sm text-slate-600 max-w-lg mx-auto mb-2">for successfully completing the TVET CDACC &amp; KNEC ICT Technician Level 6 unit:</p>
+              <div class="text-xl font-bold text-slate-900 mb-8">${activeCertUnit.title}</div>
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-slate-200 text-xs text-slate-500 max-w-xl mx-auto">
+                <div><strong>Date Issued:</strong> ${dateStr}</div>
+                <div><strong>Verification ID:</strong> <span class="font-mono">${verifyId}</span></div>
+              </div>
+            </div>
+          ` : `
+            <div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-10 text-center">
+              <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="lock" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-bold text-base mb-1">${activeCertUnit.title} Certificate Locked</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">Complete all lessons in this unit or pass its practice exam with at least 60%.</p>
+              <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="app.navigate('modules', { unitId: '${activeCertUnit.id}' })" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-sm font-semibold">Study Modules</button>
+                <button onclick="app.startExam('${activeCertUnit.id}')" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-sm font-semibold">Take Exam</button>
+              </div>
+            </div>
+          `}
+        `;
+      },
+
+      /** 6. SETTINGS & SUPABASE SYNC VIEW */
+      renderSettings(el) {
+        const { user, supabase } = academyStore.state;
+        el.innerHTML = `
+          <div class="max-w-2xl space-y-6">
+            <!-- Profile Settings -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+              <h3 class="font-bold text-base mb-4">Learner Profile</h3>
+              <form onsubmit="app.saveProfile(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Display Name (appears on Certificates)</label>
+                  <input type="text" id="input-name" value="${this.escapeHtml(user.name)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Email Address (optional)</label>
+                  <input type="email" id="input-email" value="${this.escapeHtml(user.email || '')}" placeholder="learner@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-brand-500" />
+                </div>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold transition">Save Profile</button>
+              </form>
+            </div>
+
+            <!-- Supabase Integration Fields -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-bold text-base">Supabase Cloud Sync (Optional)</h3>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  ${supabase.url && supabase.anonKey ? 'Configured' : 'Local Mode Active'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Your progress saves automatically to localStorage. Paste your Supabase project credentials below when you're ready to enable cloud sync.</p>
+              <form onsubmit="app.saveSupabase(event)" class="space-y-3">
+                <input type="url" id="sb-url" value="${this.escapeHtml(supabase.url)}" placeholder="https://your-project.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-brand-500" />
+                <input type="text" id="sb-key" value="${this.escapeHtml(supabase.anonKey)}" placeholder="Supabase Anon Public Key" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-brand-500" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-brand-600 text-white text-xs font-semibold transition">Save Sync Config</button>
+              </form>
+            </div>
+
+            <!-- Appearance & Reset -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 class="font-bold text-sm">Reset Local Progress</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Clear all completed lessons and exam history.</p>
+              </div>
+              <button onclick="app.confirmReset()" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-xs font-bold hover:bg-rose-100 transition">
+                Reset Progress
+              </button>
+            </div>
+          </div>
+        `;
+      },
+
+      saveProfile(e) {
+        e.preventDefault();
+        academyStore.state.user.name = document.getElementById('input-name').value.trim() || 'ICT Learner';
+        academyStore.state.user.email = document.getElementById('input-email').value.trim();
+        academyStore.save();
+        this.updateUserChrome();
+        this.toast('Profile updated successfully!', 'success');
+      },
+
+      saveSupabase(e) {
+        e.preventDefault();
+        academyStore.state.supabase.url = document.getElementById('sb-url').value.trim();
+        academyStore.state.supabase.anonKey = document.getElementById('sb-key').value.trim();
+        academyStore.save();
+        this.updateUserChrome();
+        this.toast('Supabase configuration saved', 'success');
+        this.renderSettings(document.getElementById('app-view'));
+        lucide.createIcons();
+      },
+
+      confirmReset() {
+        const overlay = document.getElementById('modal-overlay');
+        const content = document.getElementById('modal-content');
+        content.innerHTML = `
+          <h3 class="font-bold text-lg mb-2">Reset All Progress?</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">This will clear your completed lessons, exam history, and XP from local storage. This cannot be undone.</p>
+          <div class="flex justify-end gap-2">
+            <button onclick="app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Cancel</button>
+            <button onclick="academyStore.resetAll(); app.closeModal(); app.navigate('dashboard');" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold">Yes, Reset</button>
+          </div>
+        `;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      },
+
+      closeModal() {
+        const overlay = document.getElementById('modal-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      },
+
+      toast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const bg = type === 'success' ? 'bg-emerald-600' : 'bg-slate-900';
+        el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold fade-in`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      },
+
+      escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => app.init());
+  </script>
+</body>
+</html>
+``````html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DENNO LUX ICT Academy | TVET CDACC & KNEC Level 6</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#0066FF',
+              600: '#1D4ED8',
+              700: '#1E40AF',
+              800: '#1E3A8A',
+              900: '#172554',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Custom scrollbar & utility animations */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Print styling specifically for certificates */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-print-area, #certificate-print-area * {
+        visibility: visible;
+      }
+      #certificate-print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100vw !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        padding: 40px !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: white !important;
+        color: #0f172a !important;
+        z-index: 9999;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+    /* Smooth custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col md:flex-row transition-colors duration-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Desktop Sidebar Navigation -->
+  <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 h-screen sticky top-0 z-30 shrink-0 no-print">
+    <!-- Brand Logo -->
+    <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3 cursor-pointer" onclick="app.navigate('dashboard')">
+      <div class="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center shadow-sm shadow-brand-500/30 shrink-0">
+        <!-- Custom Minimalist Flat Vector Logo: Tech-T + Computer Monitor -->
+        <svg viewBox="0 0 36 36" fill="none" class="w-7 h-7" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="6" width="28" height="20" rx="3.5" fill="white"/>
+          <rect x="6.5" y="8.5" width="23" height="15" rx="2" fill="#0066FF"/>
+          <path d="M12 12H24V14.5H19.4V21.5H16.6V14.5H12V12Z" fill="white"/>
+          <path d="M14 28H22" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M18 26V28" stroke="white" stroke-width="2.5"/>
+        </svg>
+      </div>
+      <div class="leading-tight">
+        <div class="font-extrabold text-sm tracking-tight text-slate-900 dark:text-white">DENNO LUX</div>
+        <div class="text-xs font-semibold text-brand-500">ICT Academy</div>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto" id="desktop-nav">
+      <!-- Populated by JS -->
+    </nav>
+
+    <!-- User Profile Mini Card -->
+    <div class="p-4 border-t border-slate-100 dark:border-slate-800">
+      <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/50 cursor-pointer hover:border-brand-500/50 transition" onclick="app.navigate('settings')">
+        <div class="w-9 h-9 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-200 font-bold text-sm flex items-center justify-center shrink-0" id="sidebar-avatar">
+          DL
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-semibold truncate" id="sidebar-username">ICT Learner</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" id="sync-dot"></span>
+            <span id="sync-label">Local Storage</span>
+          </div>
+        </div>
+        <i data-lucide="settings" class="w-4 h-4 text-slate-400 shrink-0"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+
+    <!-- Mobile Top Header -->
+    <header class="md:hidden sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between no-print">
+      <div class="flex items-center gap-2.5" onclick="app.navigate('dashboard')">
+        <div class="w-9 h-9 rounded-xl bg-brand-500 flex items-center justify-center shadow-sm shadow-brand-500/30 shrink-0">
+          <svg viewBox="0 0 36 36" fill="none" class="w-6 h-6" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="6" width="28" height="20" rx="3.5" fill="white"/>
+            <rect x="6.5" y="8.5" width="23" height="15" rx="2" fill="#0066FF"/>
+            <path d="M12 12H24V14.5H19.4V21.5H16.6V14.5H12V12Z" fill="white"/>
+            <path d="M14 28H22" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M18 26V28" stroke="white" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-extrabold text-sm tracking-tight">DENNO LUX</div>
+          <div class="text-[11px] font-semibold text-brand-500">ICT Academy</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="app.toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" aria-label="Toggle Dark Mode">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+        <button onclick="app.navigate('settings')" class="w-8 h-8 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-200 font-bold text-xs flex items-center justify-center" id="mobile-avatar">
+          DL
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Top Utility Bar -->
+    <div class="hidden md:flex items-center justify-between px-8 py-4 bg-white/70 dark:bg-slate-900/70 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-20 no-print">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight" id="topbar-title">Dashboard</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">TVET CDACC &amp; KNEC ICT Technician Level 6</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs font-semibold">
+          <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+          <span id="topbar-streak">3 Day Streak</span>
+        </div>
+        <button onclick="app.toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Toggle Dark Mode">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Dynamic View Container -->
+    <main class="flex-1 p-4 md:p-8 max-w-6xl w-full mx-auto" id="app-view">
+      <!-- Views rendered dynamically by JS -->
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-2 py-2 flex items-center justify-around z-40 no-print" id="mobile-nav">
+    <!-- Populated by JS -->
+  </nav>
+
+  <!-- Generic Modal Container -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="modal-content" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 fade-in"></div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * DENNO LUX ICT Academy — Curriculum & Question Bank Data
+     * Tailored for Kenyan TVET CDACC & KNEC ICT Technician Level 6
+     * =========================================================================
+     */
+    const UNITS_DATA = [
+      {
+        id: 'electronics',
+        code: 'ICT/CU/ELE/CR/01/6',
+        title: 'Apply Basic Electronics',
+        shortTitle: 'Basic Electronics',
+        icon: 'cpu',
+        color: 'blue',
+        description: 'Master semiconductor diodes, Half-Wave & Full-Wave Bridge Rectifiers, digital multimeter diagnostics, and Boolean logic gates.',
+        lessons: [
+          {
+            id: 'elec-1',
+            title: 'Half-Wave & Full-Wave Bridge Rectifiers',
+            duration: '20 min',
+            type: 'CDACC Practical Lab',
+            summary: 'Understand how AC mains power is stepped down and converted into pulsating DC using 1N4007 diodes.',
+            content: `
+              <h4 class="font-bold text-slate-900 dark:text-white mb-2">1. Rectification Fundamentals</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 mb-4">Rectification is the conversion of Alternating Current (AC) into Direct Current (DC). In power supplies, a step-down transformer reduces 240V AC (Kenya mains) to a safer voltage such as 12V AC RMS before feeding the diode rectifier.</p>
+              <div class="grid sm:grid-cols-2 gap-3 mb-4">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                  <div class="font-semibold text-sm text-brand-600 dark:text-brand-400 mb-1">Half-Wave Rectifier</div>
+                  <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                    <li>Uses <strong>1 diode</strong> (e.g., 1N4007).</li>
+                    <li>Conducts only during the positive half-cycle.</li>
+                    <li>Ripple frequency = input frequency (<strong>50 Hz</strong>).</li>
+                    <li>Efficiency ≈ <strong>40.6%</strong>.</li>
+                  </ul>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                  <div class="font-semibold text-sm text-emerald-600 dark:text-emerald-400 mb-1">Full-Wave Bridge Rectifier</div>
+                  <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                    <li>Uses <strong>4 diodes</strong> arranged in a bridge diamond.</li>
+                    <li>Conducts during both positive and negative half-cycles.</li>
+                    <li>Ripple frequency = 2 × input (<strong>100 Hz</strong>).</li>
+                    <li>Efficiency ≈ <strong>81.2%</strong>.</li>
+                  </ul>
+                </div>
+              </div>
+              <h4 class="font-bold text-slate-900 dark:text-white mb-2">2. Step-by-Step Practical Lab Assembly</h4>
+              <ol class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-decimal pl-5 mb-4">
+                <li><strong>Verify Components:</strong> Gather 4× 1N4007 diodes, a 1kΩ load resistor, a 1000µF 25V electrolytic capacitor (filter), breadboard, and jumper wires.</li>
+                <li><strong>Build the Bridge:</strong> Connect the silver-band cathodes of D1 &amp; D2 together as the <strong>DC (+) output</strong>. Connect the anodes of D3 &amp; D4 together as the <strong>DC (-) ground</strong>.</li>
+                <li><strong>Apply AC Input:</strong> Feed the 12V AC transformer secondary terminals to the remaining two opposite junctions (anode-cathode pairs).</li>
+                <li><strong>Measure Output:</strong> Set your Digital Multimeter (DMM) to <strong>DC Volts (20V range)</strong> and measure across the 1kΩ load resistor. Expected peak with filter capacitor: <em>V<sub>DC</sub> ≈ (12 × 1.414) - 1.4V ≈ 15.6V DC</em>.</li>
+              </ol>
+              <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-800 dark:text-amber-200">
+                <strong>Safety Note:</strong> Always double-check polarity of the electrolytic capacitor before energizing. Reversed polarity can cause overheating or bursting.
+              </div>
+            `
+          },
+          {
+            id: 'elec-2',
+            title: 'Digital Multimeter (DMM) Measurements',
+            duration: '15 min',
+            type: 'Core Theory',
+            summary: 'Proper probe placement and dial selection for measuring AC/DC voltage, resistance, continuity, and diode drops.',
+            content: `
+              <h4 class="font-bold text-slate-900 dark:text-white mb-2">1. Probe Port Rules</h4>
+              <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-5 mb-4">
+                <li><strong>Black Probe:</strong> Always stays in the <strong>COM</strong> (Common) port.</li>
+                <li><strong>Red Probe (V/Ω/mA):</strong> Used for Voltage, Resistance, Continuity, Diode Test, and small currents.</li>
+                <li><strong>Red Probe (10A):</strong> Only used when measuring high DC/AC current in series.</li>
+              </ul>
+              <h4 class="font-bold text-slate-900 dark:text-white mb-2">2. Key Measurement Procedures</h4>
+              <div class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <strong>Voltage (Parallel):</strong> Always connect probes in <em>parallel</em> across the component while power is ON. Start at a higher range if unknown.
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <strong>Resistance &amp; Continuity (Power OFF):</strong> Disconnect power before testing resistance (Ω). A healthy silicon diode shows ~<strong>0.6V–0.7V</strong> forward biased and <strong>OL</strong> reverse biased.
+                </div>
+              </div>
+            `
+          },
+          {
+            id: 'elec-3',
+            title: 'Logic Gates & Truth Tables',
+            duration: '15 min',
+            type: 'KNEC Focus',
+            summary: 'Review AND, OR, NOT, NAND, NOR, and XOR logic gates with Boolean expressions and practical uses.',
+            content: `
+              <h4 class="font-bold text-slate-900 dark:text-white mb-3">Essential Logic Gates Summary</h4>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                      <th class="p-2.5 rounded-tl-lg">Gate</th>
+                      <th class="p-2.5">Expression</th>
+                      <th class="p-2.5 rounded-tr-lg">Output Rule (HIGH = 1)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 dark:divide-slate-700 text-slate-600 dark:text-slate-300">
+                    <tr><td class="p-2.5 font-semibold">AND</td><td class="p-2.5 font-mono text-xs">Y = A · B</td><td class="p-2.5">1 only when ALL inputs are 1</td></tr>
+                    <tr><td class="p-2.5 font-semibold">OR</td><td class="p-2.5 font-mono text-xs">Y = A + B</td><td class="p-2.5">1 when at least ONE input is 1</td></tr>
+                    <tr><td class="p-2.5 font-semibold">NOT</td><td class="p-2.5 font-mono text-xs">Y = Ā</td><td class="p-2.5">Inverts the input (0→1, 1→0)</td></tr>
+                    <tr><td class="p-2.5 font-semibold">NAND</td><td class="p-2.5 font-mono text-xs">Y = (A · B)'</td><td class="p-2.5">0 only when ALL inputs are 1 (Universal gate)</td></tr>
+                    <tr><td class="p-2.5 font-semibold">NOR</td><td class="p-2.5 font-mono text-xs">Y = (A + B)'</td><td class="p-2.5">1 only when ALL inputs are 0 (Universal gate)</td></tr>
+                    <tr><td class="p-2.5 font-semibold">XOR</td><td class="p-2.5 font-mono text-xs">Y = A ⊕ B</td><td class="p-2.5">1 when inputs are DIFFERENT</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            `
+          }
+        ]
+      },
+      {
+        id: 'networking',
+        code: 'ICT/CU/NET/CR/02/6',
+        title: 'Perform Computer Networking',
+        shortTitle: 'Computer Networking',
+        icon: 'network',
+        color: 'indigo',
+        description: 'Learn the 7-layer OSI model, IPv4 subnetting, T568B RJ45 Ethernet crimping, and basic router/switch configuration.',
+        lessons: [
+          {
+            id: 'net-1',
+            title: 'T568B RJ45 Crimping Color Code Guide',
+            duration: '15 min',
+            type: 'CDACC Practical Lab',
+            summary: 'Exact pinout sequence for terminating Cat5e/Cat6 twisted pair Ethernet cables accurately.',
+            content: `
+              <h4 class="font-bold text-slate-900 dark:text-white mb-2">Standard T568B Pinout (Left to Right, Clip Facing Away)</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">A <strong>Straight-Through</strong> cable uses T568B on both ends (connects PC to Switch or Router). A <strong>Crossover</strong> cable uses T568A on one end and T568B on the other.</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                <div class="p-2.5 rounded-lg bg-orange-50 dark:bg-orange-950/40 border border-orange-300 dark:border-orange-700 text-xs font-semibold">1. White / Orange</div>
+                <div class="p-2.5 rounded-lg bg-orange-500 text-white text-xs font-semibold">2. Solid Orange</div>
+                <div class="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-xs font-semibold">3. White / Green</div>
+                <div class="p-2.5 rounded-lg bg-blue-600 text-white text-xs font-semibold">4. Solid Blue</div>
+                <div class="p-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-700 text-xs font-semibold">5. White / Blue</div>
+                <div class="p-2.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">6. Solid Green</div>
+                <div class="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-xs font-semibold">7. White / Brown</div>
+                <div class="p-2.5 rounded-lg bg-amber-800 text-white text-xs font-semibold">8. Solid Brown</div>
+              </div>
+              <ol class="text-sm text-slate-600 dark:text-slate-300 space-y-1.5 list-decimal pl-5">
+                <li>Strip about 2.5 cm of the outer PVC jacket without nicking internal copper wires.</li>
+                <li>Untwist and arrange pairs in the exact T568B order above.</li>
+                <li>Trim flat so roughly 1.2 cm of straight conductors remain.</li>
+                <li>Insert fully into the RJ45 connector ensuring the jacket sits under the strain-relief tab.</li>
+                <li>Crimp firmly with the crimping tool and test both ends with a LAN cable tester (LEDs 1–8 should light sequentially).</li>
+              </ol>
+            `
+          },
+          {
+            id: 'net-2',
+            title: 'The 7-Layer OSI Reference Model',
+            duration: '20 min',
+            type: 'Core Theory',
+            summary: 'Understand encapsulation, PDUs, protocols, and devices operating at each layer of the OSI model.',
+            content: `
+              <div class="space-y-2 text-sm">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span><strong>7. Application</strong> (HTTP, DNS, DHCP, FTP)</span><span class="text-xs font-mono text-brand-500">Data</span></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span><strong>6. Presentation</strong> (SSL/TLS, Encryption, JPEG)</span><span class="text-xs font-mono text-brand-500">Data</span></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span><strong>5. Session</strong> (NetBIOS, RPC, Dialog Control)</span><span class="text-xs font-mono text-brand-500">Data</span></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span><strong>4. Transport</strong> (TCP, UDP, Port Numbers)</span><span class="text-xs font-mono text-brand-500">Segment</span></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span><strong>3. Network</strong> (IPv4/IPv6, ICMP, <em>Routers</em>)</span><span class="text-xs font-mono text-brand-500">Packet</span></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span><strong>2. Data Link</strong> (MAC, Ethernet, <em>Switches</em>)</span><span class="text-xs font-mono text-brand-500">Frame</span></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between gap-2"><span><strong>1. Physical</strong> (RJ45, Fiber, Hubs, Signals)</span><span class="text-xs font-mono text-brand-500">Bits</span></div>
+              </div>
+            `
+          },
+          {
+            id: 'net-3',
+            title: 'IPv4 Subnetting Basics (/24 to /26)',
+            duration: '20 min',
+            type: 'KNEC Focus',
+            summary: 'Quick formulas to calculate usable hosts, subnet masks, and network/broadcast addresses.',
+            content: `
+              <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">Formula for usable host IP addresses per subnet: <strong>2<sup>h</sup> - 2</strong> (where <em>h</em> is the number of host bits). We subtract 2 for the Network ID and Broadcast Address.</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-100 dark:bg-slate-800">
+                      <th class="p-2.5 rounded-tl-lg">CIDR</th>
+                      <th class="p-2.5">Subnet Mask</th>
+                      <th class="p-2.5">Block Size</th>
+                      <th class="p-2.5 rounded-tr-lg">Usable Hosts</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 dark:divide-slate-700 text-slate-600 dark:text-slate-300">
+                    <tr><td class="p-2.5 font-mono">/24</td><td class="p-2.5 font-mono">255.255.255.0</td><td class="p-2.5">256</td><td class="p-2.5 font-semibold">254</td></tr>
+                    <tr><td class="p-2.5 font-mono">/25</td><td class="p-2.5 font-mono">255.255.255.128</td><td class="p-2.5">128</td><td class="p-2.5 font-semibold">126</td></tr>
+                    <tr><td class="p-2.5 font-mono">/26</td><td class="p-2.5 font-mono">255.255.255.192</td><td class="p-2.5">64</td><td class="p-2.5 font-semibold">62</td></tr>
+                    <tr><td class="p-2.5 font-mono">/27</td><td class="p-2.5 font-mono">255.255.255.224</td><td class="p-2.5">32</td><td class="p-2.5 font-semibold">30</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            `
+          }
+        ]
+      },
+      {
+        id: 'software',
+        code: 'ICT/CU/OS/CR/03/6',
+        title: 'Install Computer Software',
+        shortTitle: 'Install Software',
+        icon: 'layers',
+        color: 'emerald',
+        description: 'Prepare bootable media, manage MBR/GPT disk partitioning, install OS & device drivers, and configure system backup & security.',
+        lessons: [
+          {
+            id: 'soft-1',
+            title: 'OS Installation & Disk Partitioning (GPT vs MBR)',
+            duration: '15 min',
+            type: 'Core Theory',
+            summary: 'Compare legacy BIOS/MBR with modern UEFI/GPT and learn clean Windows/Linux installation steps.',
+            content: `
+              <div class="grid sm:grid-cols-2 gap-3 mb-4">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <div class="font-bold text-sm mb-1">MBR (Legacy BIOS)</div>
+                  <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                    <li>Max disk size: <strong>2 TB</strong></li>
+                    <li>Max primary partitions: <strong>4</strong></li>
+                    <li>Older compatibility standard</li>
+                  </ul>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <div class="font-bold text-sm text-brand-600 dark:text-brand-400 mb-1">GPT (UEFI)</div>
+                  <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                    <li>Supports drives larger than <strong>2 TB</strong></li>
+                    <li>Up to <strong>128</strong> primary partitions</li>
+                    <li>Faster boot &amp; Secure Boot support</li>
+                  </ul>
+                </div>
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-300"><strong>Tip:</strong> Use Rufus or Ventoy to create a bootable USB drive matching your target PC's firmware mode (UEFI/GPT is standard for Windows 11 and modern laptops).</p>
+            `
+          },
+          {
+            id: 'soft-2',
+            title: 'Device Drivers, Backup & System Security',
+            duration: '15 min',
+            type: 'CDACC Practical Lab',
+            summary: 'Post-installation checklist: chipset drivers, Device Manager checks, restore points, and the 3-2-1 backup rule.',
+            content: `
+              <ol class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-decimal pl-5 mb-4">
+                <li><strong>Verify Drivers:</strong> Open <code>devmgmt.msc</code> (Device Manager). Any yellow exclamation mark indicates a missing or corrupted driver. Install <em>Chipset → Network → Display → Audio</em> in that order.</li>
+                <li><strong>Activate Security:</strong> Enable Firewall, update Windows Defender / Antivirus definitions, and install critical OS patches.</li>
+                <li><strong>Apply 3-2-1 Backup Strategy:</strong> Keep <strong>3</strong> copies of data, on <strong>2</strong> different media types, with <strong>1</strong> copy stored off-site (e.g., cloud storage).</li>
+              </ol>
+            `
+          }
+        ]
+      },
+      {
+        id: 'repair',
+        code: 'ICT/CU/RM/CR/04/6',
+        title: 'Apply Computer Repair & Maintenance',
+        shortTitle: 'Repair & Maintenance',
+        icon: 'wrench',
+        color: 'amber',
+        description: 'Diagnose hardware faults using POST beep codes, perform ESD-safe disassembly, and execute preventive maintenance schedules.',
+        lessons: [
+          {
+            id: 'rep-1',
+            title: 'Hardware Diagnostics & POST Beep Codes',
+            duration: '15 min',
+            type: 'Core Theory',
+            summary: 'Interpret Power-On Self-Test (POST) symptoms to isolate RAM, GPU, CPU, and PSU failures.',
+            content: `
+              <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">When a PC powers on, the BIOS/UEFI runs <strong>POST</strong> (Power-On Self-Test) before loading the OS. Use these symptoms to troubleshoot:</p>
+              <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc pl-5">
+                <li><strong>1 Short Beep:</strong> POST passed normally.</li>
+                <li><strong>Continuous / Repeated Beeps:</strong> Typically indicates faulty or unseated <strong>RAM (Memory)</strong>. Re-seat sticks and clean contacts carefully with an eraser.</li>
+                <li><strong>1 Long + 2/3 Short Beeps:</strong> Often points to a <strong>Graphics/Video Card (GPU)</strong> fault or loose display cable.</li>
+                <li><strong>No Power / Fans Don't Spin:</strong> Test the power cord, wall socket, and Power Supply Unit (PSU) using the paperclip test or PSU tester.</li>
+              </ul>
+            `
+          },
+          {
+            id: 'rep-2',
+            title: 'Preventive Maintenance & ESD Safety',
+            duration: '15 min',
+            type: 'CDACC Practical Lab',
+            summary: 'Keep lab computers reliable by preventing dust overheating, thermal throttling, and electrostatic discharge damage.',
+            content: `
+              <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc pl-5">
+                <li><strong>ESD Protection:</strong> Always wear an anti-static wrist strap grounded to the unpainted metal chassis before handling motherboards or RAM.</li>
+                <li><strong>Physical Cleaning:</strong> Use compressed air (short bursts) to blow dust out of heatsinks and fans. Hold fan blades still so they do not spin excessively and damage bearings.</li>
+                <li><strong>Thermal Paste:</strong> Replace dried thermal paste between the CPU and heatsink every 2–3 years to prevent overheating shutdowns.</li>
+              </ul>
+            `
+          }
+        ]
+      }
+    ];
+
+    const QUESTION_BANK = [
+      // Basic Electronics
+      {
+        id: 'q1', unitId: 'electronics',
+        question: 'How many diodes are used in a standard Full-Wave Bridge Rectifier?',
+        options: ['1 diode', '2 diodes', '4 diodes', '6 diodes'],
+        correct: 2,
+        explanation: 'A full-wave bridge rectifier uses 4 diodes arranged in a bridge configuration to convert both half-cycles of AC into pulsating DC.'
+      },
+      {
+        id: 'q2', unitId: 'electronics',
+        question: 'If the mains AC frequency in Kenya is 50 Hz, what is the output ripple frequency of a Full-Wave Bridge Rectifier?',
+        options: ['25 Hz', '50 Hz', '100 Hz', '200 Hz'],
+        correct: 2,
+        explanation: 'Because a full-wave rectifier inverts the negative half-cycle to positive, the ripple frequency doubles: 2 × 50 Hz = 100 Hz.'
+      },
+      {
+        id: 'q3', unitId: 'electronics',
+        question: 'Which digital multimeter setting must be used ONLY when power to the circuit is turned OFF?',
+        options: ['DC Voltage', 'AC Voltage', 'Resistance (Ω)', 'Frequency (Hz)'],
+        correct: 2,
+        explanation: 'Measuring resistance sends a small internal test current from the meter battery; external circuit power can damage the meter and give false readings.'
+      },
+      {
+        id: 'q4', unitId: 'electronics',
+        question: 'Which logic gate outputs HIGH (1) only when ALL of its inputs are HIGH (1)?',
+        options: ['OR gate', 'AND gate', 'XOR gate', 'NOR gate'],
+        correct: 1,
+        explanation: 'The AND gate (Y = A · B) requires every input to be 1 in order to output 1.'
+      },
+      // Networking
+      {
+        id: 'q5', unitId: 'networking',
+        question: 'In the T568B RJ45 wiring standard, what is the color of Pin 1 and Pin 2?',
+        options: ['White/Green & Green', 'White/Orange & Orange', 'White/Blue & Blue', 'White/Brown & Brown'],
+        correct: 1,
+        explanation: 'T568B starts with White/Orange on Pin 1 and Solid Orange on Pin 2.'
+      },
+      {
+        id: 'q6', unitId: 'networking',
+        question: 'Which OSI layer does a standard Layer 2 Ethernet Switch primarily operate on?',
+        options: ['Physical Layer (Layer 1)', 'Data Link Layer (Layer 2)', 'Network Layer (Layer 3)', 'Transport Layer (Layer 4)'],
+        correct: 1,
+        explanation: 'Ethernet switches forward frames using MAC addresses, which operate at the Data Link Layer (Layer 2).'
+      },
+      {
+        id: 'q7', unitId: 'networking',
+        question: 'How many usable host IP addresses are available in a /26 IPv4 subnet (255.255.255.192)?',
+        options: ['30', '62', '126', '254'],
+        correct: 1,
+        explanation: 'A /26 leaves 6 host bits. 2^6 - 2 = 64 - 2 = 62 usable host IP addresses.'
+      },
+      {
+        id: 'q8', unitId: 'networking',
+        question: 'Which protocol automatically assigns IP addresses, subnet masks, and default gateways to clients?',
+        options: ['DNS', 'HTTP', 'DHCP', 'SMTP'],
+        correct: 2,
+        explanation: 'DHCP (Dynamic Host Configuration Protocol) automatically leases IP configuration details to networked devices.'
+      },
+      // Software
+      {
+        id: 'q9', unitId: 'software',
+        question: 'What is the maximum number of primary partitions supported on a standard MBR disk?',
+        options: ['2', '4', '16', '128'],
+        correct: 1,
+        explanation: 'MBR supports up to 4 primary partitions (or 3 primary + 1 extended partition). GPT supports up to 128 primary partitions.'
+      },
+      {
+        id: 'q10', unitId: 'software',
+        question: 'What does the 3-2-1 backup rule recommend?',
+        options: [
+          '3 passwords, 2 antiviruses, 1 firewall',
+          '3 copies of data, 2 media types, 1 off-site copy',
+          '3 hard drives, 2 RAID arrays, 1 USB flash',
+          '3 daily backups, 2 weekly, 1 yearly'
+        ],
+        correct: 1,
+        explanation: 'The 3-2-1 rule ensures resilience against hardware failure, theft, and disaster by keeping 3 total copies across 2 different media with 1 off-site.'
+      },
+      // Repair & Maintenance
+      {
+        id: 'q11', unitId: 'repair',
+        question: 'What is the main purpose of wearing an anti-static (ESD) wrist strap when opening a desktop PC?',
+        options: [
+          'To protect the technician from 240V mains shock',
+          'To safely discharge static electricity and protect delicate components',
+          'To improve cooling airflow inside the case',
+          'To clean dust off the motherboard'
+        ],
+        correct: 1,
+        explanation: 'Electrostatic discharge (ESD) can permanently damage sensitive CMOS chips like RAM and CPUs even if the shock is too small to feel.'
+      },
+      {
+        id: 'q12', unitId: 'repair',
+        question: 'During startup, a PC emits repeated continuous beeps and shows no display. What is the most likely cause?',
+        options: ['Loose mouse cable', 'Faulty or unseated RAM module', 'Full hard disk', 'Missing printer driver'],
+        correct: 1,
+        explanation: 'Repeated or continuous POST beeps commonly indicate a RAM detection or seating issue.'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * Modular State Store (`academyStore`)
+     * Persists automatically to localStorage.
+     * Supabase-ready hooks are included so you can plug in your keys later.
+     * =========================================================================
+     */
+    const academyStore = {
+      STORAGE_KEY: 'denno_lux_ict_academy_v2',
+      state: {
+        user: {
+          name: 'ICT Learner',
+          email: '',
+          streak: 3,
+          lastActiveUnitId: 'electronics',
+          darkMode: false
+        },
+        completedLessons: [], // array of lesson IDs
+        examHistory: [],      // array of { id, unitId, title, score, total, pct, date }
+        supabase: {
+          url: '',
+          anonKey: ''
+        }
+      },
+
+      load() {
+        try {
+          const saved = localStorage.getItem(this.STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            this.state = {
+              ...this.state,
+              ...parsed,
+              user: { ...this.state.user, ...(parsed.user || {}) },
+              supabase: { ...this.state.supabase, ...(parsed.supabase || {}) }
+            };
+          }
+        } catch (err) {
+          console.warn('Could not load saved state:', err);
+        }
+        this.applyTheme();
+      },
+
+      save() {
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state));
+        } catch (err) {
+          console.warn('Could not save state:', err);
+        }
+        // Optional Supabase cloud sync hook
+        this.syncToSupabase();
+      },
+
+      applyTheme() {
+        if (this.state.user.darkMode) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      },
+
+      /**
+       * Supabase Integration Hook (Ready for upgrade)
+       * To enable live cloud sync later:
+       * 1. Include <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>
+       * 2. Fill in Supabase URL & Anon Key in Settings
+       * 3. Uncomment the upsert call below
+       */
+      syncToSupabase() {
+        if (!this.state.supabase.url || !this.state.supabase.anonKey) return;
+        // Example hook:
+        // const client = window.supabase.createClient(this.state.supabase.url, this.state.supabase.anonKey);
+        // client.from('learner_progress').upsert({ email: this.state.user.email, data: this.state });
+      },
+
+      getTotalLessons() {
+        return UNITS_DATA.reduce((acc, u) => acc + u.lessons.length, 0);
+      },
+
+      getUnitProgress(unitId) {
+        const unit = UNITS_DATA.find(u => u.id === unitId);
+        if (!unit) return { completed: 0, total: 0, pct: 0 };
+        const completed = unit.lessons.filter(l => this.state.completedLessons.includes(l.id)).length;
+        const total = unit.lessons.length;
+        return { completed, total, pct: total ? Math.round((completed / total) * 100) : 0 };
+      },
+
+      getOverallProgressPct() {
+        const total = this.getTotalLessons();
+        return total ? Math.round((this.state.completedLessons.length / total) * 100) : 0;
+      },
+
+      getBestScoreForUnit(unitId) {
+        const attempts = this.state.examHistory.filter(e => e.unitId === unitId);
+        if (!attempts.length) return null;
+        return Math.max(...attempts.map(e => e.pct));
+      },
+
+      getAverageScore() {
+        if (!this.state.examHistory.length) return 0;
+        const sum = this.state.examHistory.reduce((acc, e) => acc + e.pct, 0);
+        return Math.round(sum / this.state.examHistory.length);
+      },
+
+      getUserPoints() {
+        const lessonPts = this.state.completedLessons.length * 50;
+        const examPts = this.state.examHistory.reduce((acc, e) => acc + (e.score * 25), 0);
+        return lessonPts + examPts;
+      },
+
+      isCertificateUnlocked(unitId) {
+        const prog = this.getUnitProgress(unitId);
+        const bestScore = this.getBestScoreForUnit(unitId);
+        return prog.pct === 100 || (bestScore !== null && bestScore >= 60);
+      },
+
+      toggleLesson(lessonId) {
+        const idx = this.state.completedLessons.indexOf(lessonId);
+        if (idx === -1) {
+          this.state.completedLessons.push(lessonId);
+          app.toast('Lesson marked complete! +50 XP', 'success');
+        } else {
+          this.state.completedLessons.splice(idx, 1);
+          app.toast('Lesson marked incomplete', 'info');
+        }
+        this.save();
+      },
+
+      resetAll() {
+        localStorage.removeItem(this.STORAGE_KEY);
+        this.state = {
+          user: { name: 'ICT Learner', email: '', streak: 1, lastActiveUnitId: 'electronics', darkMode: false },
+          completedLessons: [],
+          examHistory: [],
+          supabase: { url: '', anonKey: '' }
+        };
+        this.applyTheme();
+        app.toast('All progress has been reset', 'info');
+      }
+    };
+
+    /**
+     * =========================================================================
+     * Application Controller & View Renderer
+     * =========================================================================
+     */
+    const app = {
+      currentView: 'dashboard',
+      activeUnitId: 'electronics',
+      activeLessonId: null,
+      examState: null,
+      examTimerInterval: null,
+
+      navItems: [
+        { id: 'dashboard', label: 'Home', icon: 'home' },
+        { id: 'modules', label: 'Study', icon: 'book-open' },
+        { id: 'exams', label: 'Exams', icon: 'clipboard-check' },
+        { id: 'progress', label: 'Progress', icon: 'bar-chart-3' },
+        { id: 'certificates', label: 'Certs', icon: 'award' },
+        { id: 'settings', label: 'Settings', icon: 'settings' }
+      ],
+
+      init() {
+        academyStore.load();
+        this.renderNavigation();
+        this.updateUserChrome();
+        this.navigate('dashboard');
+      },
+
+      renderNavigation() {
+        const desktopNav = document.getElementById('desktop-nav');
+        const mobileNav = document.getElementById('mobile-nav');
+
+        desktopNav.innerHTML = this.navItems.map(item => `
+          <button onclick="app.navigate('${item.id}')" data-nav="${item.id}" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+            <span>${item.label === 'Home' ? 'Dashboard' : item.label === 'Certs' ? 'Certificates' : item.label === 'Study' ? 'Study Modules' : item.label === 'Exams' ? 'Practice Exams' : item.label}</span>
+          </button>
+        `).join('');
+
+        // Mobile bottom nav shows 5 crisp items (Settings is accessible in mobile header)
+        mobileNav.innerHTML = this.navItems.filter(i => i.id !== 'settings').map(item => `
+          <button onclick="app.navigate('${item.id}')" data-nav="${item.id}" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-medium transition">
+            <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+            <span>${item.label}</span>
+          </button>
+        `).join('');
+
+        lucide.createIcons();
+      },
+
+      updateActiveNavHighlight() {
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.nav === this.currentView;
+          btn.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+            active
+              ? 'bg-brand-500 text-white shadow-sm shadow-brand-500/25'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+          }`;
+        });
+        document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+          const active = btn.dataset.nav === this.currentView;
+          btn.className = `nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[11px] font-semibold transition ${
+            active ? 'text-brand-500' : 'text-slate-500 dark:text-slate-400'
+          }`;
+        });
+      },
+
+      updateUserChrome() {
+        const name = academyStore.state.user.name || 'ICT Learner';
+        const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'DL';
+        document.getElementById('sidebar-username').textContent = name;
+        document.getElementById('sidebar-avatar').textContent = initials;
+        document.getElementById('mobile-avatar').textContent = initials;
+        document.getElementById('topbar-streak').textContent = `${academyStore.state.user.streak} Day Streak`;
+
+        const hasSupabase = Boolean(academyStore.state.supabase.url && academyStore.state.supabase.anonKey);
+        document.getElementById('sync-label').textContent = hasSupabase ? 'Supabase Ready' : 'Local Storage';
+        document.getElementById('sync-dot').className = `w-1.5 h-1.5 rounded-full inline-block ${hasSupabase ? 'bg-brand-500' : 'bg-emerald-500'}`;
+      },
+
+      toggleDarkMode() {
+        academyStore.state.user.darkMode = !academyStore.state.user.darkMode;
+        academyStore.applyTheme();
+        academyStore.save();
+        lucide.createIcons();
+      },
+
+      navigate(view, params = {}) {
+        // Stop exam timer if leaving an active exam
+        if (this.examTimerInterval && view !== 'exams') {
+          clearInterval(this.examTimerInterval);
+          this.examTimerInterval = null;
+        }
+        this.currentView = view;
+        if (params.unitId) {
+          this.activeUnitId = params.unitId;
+          academyStore.state.user.lastActiveUnitId = params.unitId;
+          academyStore.save();
+        }
+        if (params.lessonId) this.activeLessonId = params.lessonId;
+
+        const titles = {
+          dashboard: 'Dashboard',
+          modules: 'Study Modules',
+          exams: 'KNEC & CDACC Practice Exams',
+          progress: 'Progress & Leaderboard',
+          certificates: 'Completion Certificates',
+          settings: 'Settings & Sync'
+        };
+        document.getElementById('topbar-title').textContent = titles[view] || 'Dashboard';
+        this.updateActiveNavHighlight();
+        this.updateUserChrome();
+
+        const container = document.getElementById('app-view');
+        container.classList.remove('fade-in');
+        void container.offsetWidth; // trigger reflow
+        container.classList.add('fade-in');
+
+        switch (view) {
+          case 'dashboard': this.renderDashboard(container); break;
+          case 'modules': this.renderModules(container); break;
+          case 'exams': this.renderExams(container); break;
+          case 'progress': this.renderProgress(container); break;
+          case 'certificates': this.renderCertificates(container); break;
+          case 'settings': this.renderSettings(container); break;
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        lucide.createIcons();
+      },
+
+      /** 1. DASHBOARD VIEW */
+      renderDashboard(el) {
+        const user = academyStore.state.user;
+        const overallPct = academyStore.getOverallProgressPct();
+        const totalLessons = academyStore.getTotalLessons();
+        const completedCount = academyStore.state.completedLessons.length;
+        const avgScore = academyStore.getAverageScore();
+        const lastUnit = UNITS_DATA.find(u => u.id === user.lastActiveUnitId) || UNITS_DATA[0];
+        const lastUnitProg = academyStore.getUnitProgress(lastUnit.id);
+
+        el.innerHTML = `
+          <!-- Welcome Banner -->
+          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-brand-800 text-white p-6 md:p-8 shadow-lg shadow-brand-500/15 mb-6">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-semibold mb-3">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> TVET CDACC &amp; KNEC Level 6
+                </div>
+                <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight mb-1.5">Welcome back, ${this.escapeHtml(user.name)}!</h2>
+                <p class="text-blue-100 text-sm max-w-xl">Continue mastering your ICT Technician Level 6 practical labs and exam readiness at your own pace.</p>
+              </div>
+              <button onclick="app.navigate('exams')" class="self-start md:self-center inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-brand-700 font-bold text-sm shadow hover:bg-blue-50 transition shrink-0">
+                <i data-lucide="play-circle" class="w-4 h-4"></i> Take Practice Exam
+              </button>
+            </div>
+            <!-- Overall Progress Bar -->
+            <div class="relative z-10 mt-6 pt-5 border-t border-white/15">
+              <div class="flex items-center justify-between text-xs font-semibold mb-2">
+                <span>Overall Syllabus Completion</span>
+                <span>${overallPct}% (${completedCount}/${totalLessons} Lessons)</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+                <div class="h-full bg-white rounded-full transition-all duration-500" style="width:${overallPct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Modules Done</span>
+                <div class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-brand-500 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold">${completedCount}<span class="text-sm font-medium text-slate-400">/${totalLessons}</span></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Avg Exam Score</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold">${avgScore}%</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Study Streak</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-500 flex items-center justify-center"><i data-lucide="flame" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold">${user.streak} <span class="text-sm font-medium text-slate-400">days</span></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">XP Earned</span>
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-500 flex items-center justify-center"><i data-lucide="zap" class="w-4 h-4"></i></div>
+              </div>
+              <div class="text-2xl font-extrabold">${academyStore.getUserPoints()}</div>
+            </div>
+          </div>
+
+          <!-- Quick Continue Card -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-500 flex items-center justify-center shrink-0">
+                <i data-lucide="${lastUnit.icon}" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="text-xs font-semibold text-brand-500 uppercase tracking-wide">Continue Learning</div>
+                <div class="font-bold text-base">${lastUnit.title}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">${lastUnitProg.completed} of ${lastUnitProg.total} lessons completed (${lastUnitProg.pct}%)</div>
+              </div>
+            </div>
+            <button onclick="app.navigate('modules', { unitId: '${lastUnit.id}' })" class="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition inline-flex items-center justify-center gap-2 shrink-0">
+              Open Unit <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Core Units Grid -->
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold">Core Level 6 Units</h3>
+            <button onclick="app.navigate('modules')" class="text-xs font-semibold text-brand-500 hover:underline">View All</button>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            ${UNITS_DATA.map(unit => {
+              const prog = academyStore.getUnitProgress(unit.id);
+              const best = academyStore.getBestScoreForUnit(unit.id);
+              return `
+                <div onclick="app.navigate('modules', { unitId: '${unit.id}' })" class="group cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500/60 rounded-2xl p-5 transition shadow-sm hover:shadow-md">
+                  <div class="flex items-start justify-between gap-3 mb-3">
+                    <div class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 group-hover:bg-brand-500 group-hover:text-white text-brand-600 dark:text-brand-400 flex items-center justify-center transition">
+                      <i data-lucide="${unit.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-[11px] font-mono px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${unit.code}</span>
+                  </div>
+                  <h4 class="font-bold text-base mb-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition">${unit.title}</h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 line-clamp-2">${unit.description}</p>
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                      <span class="text-slate-600 dark:text-slate-300">${prog.pct}% Complete</span>
+                      <span class="text-slate-400">${best !== null ? `Best Exam: ${best}%` : `${prog.total} Lessons`}</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                      <div class="h-full bg-brand-500 rounded-full transition-all duration-300" style="width:${prog.pct}%"></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      },
+
+      /** 2. STUDY MODULES VIEW */
+      renderModules(el) {
+        const unit = UNITS_DATA.find(u => u.id === this.activeUnitId) || UNITS_DATA[0];
+        if (!this.activeLessonId || !unit.lessons.some(l => l.id === this.activeLessonId)) {
+          this.activeLessonId = unit.lessons[0].id;
+        }
+        const lesson = unit.lessons.find(l => l.id === this.activeLessonId);
+        const isDone = academyStore.state.completedLessons.includes(lesson.id);
+        const prog = academyStore.getUnitProgress(unit.id);
+
+        el.innerHTML = `
+          <!-- Unit Selector Tabs -->
+          <div class="flex gap-2 overflow-x-auto pb-2 mb-5 no-scrollbar">
+            ${UNITS_DATA.map(u => `
+              <button onclick="app.navigate('modules', { unitId: '${u.id}' })" class="px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition ${
+                u.id === unit.id
+                  ? 'bg-brand-500 text-white border-brand-500 shadow-sm'
+                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-brand-400'
+              }">
+                ${u.shortTitle}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="grid lg:grid-cols-3 gap-6">
+            <!-- Left Lesson List -->
+            <div class="lg:col-span-1 space-y-3">
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                <div class="text-xs font-mono text-slate-400 mb-1">${unit.code}</div>
+                <h3 class="font-bold text-base mb-2">${unit.title}</h3>
+                <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                  <span>Unit Progress</span>
+                  <span>${prog.pct}%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-4">
+                  <div class="h-full bg-brand-500 rounded-full transition-all" style="width:${prog.pct}%"></div>
+                </div>
+                <div class="space-y-2">
+                  ${unit.lessons.map((l, idx) => {
+                    const done = academyStore.state.completedLessons.includes(l.id);
+                    const active = l.id === lesson.id;
+                    return `
+                      <button onclick="app.selectLesson('${l.id}')" class="w-full text-left p-3 rounded-xl border transition flex items-start gap-3 ${
+                        active
+                          ? 'bg-brand-50 dark:bg-brand-950/40 border-brand-500/60'
+                          : 'bg-slate-50 dark:bg-slate-800/50 border-transparent hover:border-slate-200 dark:hover:border-slate-700'
+                      }">
+                        <div class="mt-0.5 shrink-0 ${done ? 'text-emerald-500' : 'text-slate-400'}">
+                          <i data-lucide="${done ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                          <div class="text-xs font-semibold ${active ? 'text-brand-600 dark:text-brand-400' : 'text-slate-800 dark:text-slate-200'}">${idx + 1}. ${l.title}</div>
+                          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${l.type} • ${l.duration}</div>
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                <button onclick="app.startExam('${unit.id}')" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-brand-600 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+                  <i data-lucide="clipboard-check" class="w-4 h-4"></i> Practice Exam: ${unit.shortTitle}
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Lesson Content Reader -->
+            <div class="lg:col-span-2">
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 md:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="px-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-300 text-xs font-semibold">${lesson.type}</span>
+                  <span class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${lesson.duration}</span>
+                </div>
+                <h2 class="text-xl md:text-2xl font-extrabold tracking-tight mb-2">${lesson.title}</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 pb-5 border-b border-slate-100 dark:border-slate-800">${lesson.summary}</p>
+
+                <div class="prose dark:prose-invert max-w-none leading-relaxed">
+                  ${lesson.content}
+                </div>
+
+                <!-- Action Footer -->
+                <div class="mt-8 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <button onclick="academyStore.toggleLesson('${lesson.id}'); app.renderModules(document.getElementById('app-view')); lucide.createIcons();" class="px-5 py-3 rounded-xl font-bold text-sm transition inline-flex items-center justify-center gap-2 ${
+                    isDone
+                      ? 'bg-emerald-500 hover:bg-emerald-600 text-white'
+                      : 'bg-brand-500 hover:bg-brand-600 text-white shadow-sm'
+                  }">
+                    <i data-lucide="${isDone ? 'check-circle-2' : 'check'}" class="w-4 h-4"></i>
+                    ${isDone ? 'Lesson Completed' : 'Mark Lesson Complete'}
+                  </button>
+                  <button onclick="app.navigate('certificates')" class="text-xs font-semibold text-slate-500 hover:text-brand-500 transition inline-flex items-center justify-center gap-1">
+                    <i data-lucide="award" class="w-4 h-4"></i> Check Certificate Status
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      selectLesson(lessonId) {
+        this.activeLessonId = lessonId;
+        this.renderModules(document.getElementById('app-view'));
+        lucide.createIcons();
+      },
+
+      /** 3. PRACTICE EXAMS VIEW */
+      renderExams(el) {
+        if (this.examState) {
+          if (this.examState.submitted) {
+            this.renderExamResults(el);
+          } else {
+            this.renderActiveExam(el);
+          }
+          return;
+        }
+
+        const history = [...academyStore.state.examHistory].reverse().slice(0, 5);
+        el.innerHTML = `
+          <div class="mb-6">
+            <h2 class="text-xl font-extrabold mb-1">KNEC &amp; CDACC Practice Exams</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Select a unit quiz or take the full mixed Level 6 mock exam. Score 60% or higher to unlock that unit's certificate.</p>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+            <!-- Mixed Mock Exam Card -->
+            <div class="bg-gradient-to-br from-brand-500 to-brand-700 text-white rounded-2xl p-5 flex flex-col justify-between shadow-md">
+              <div>
+                <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold mb-3">Recommended</div>
+                <h3 class="font-bold text-lg mb-1">Mixed Level 6 Mock Exam</h3>
+                <p class="text-xs text-blue-100 mb-4">${QUESTION_BANK.length} Questions • All 4 Core Units • 15 Minutes</p>
+              </div>
+              <button onclick="app.startExam('mixed')" class="w-full py-2.5 rounded-xl bg-white text-brand-700 font-bold text-sm hover:bg-blue-50 transition">
+                Start Mock Exam
+              </button>
+            </div>
+
+            ${UNITS_DATA.map(u => {
+              const count = QUESTION_BANK.filter(q => q.unitId === u.id).length;
+              const best = academyStore.getBestScoreForUnit(u.id);
+              return `
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-brand-500 flex items-center justify-center"><i data-lucide="${u.icon}" class="w-5 h-5"></i></div>
+                      ${best !== null ? `<span class="text-xs font-bold px-2 py-0.5 rounded-full ${best >= 60 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' : 'bg-amber-50 text-amber-700'}">Best: ${best}%</span>` : ''}
+                    </div>
+                    <h3 class="font-bold text-base mb-1">${u.title}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">${count} Questions • ${Math.max(5, count * 2)} Minutes</p>
+                  </div>
+                  <button onclick="app.startExam('${u.id}')" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-brand-500 text-white font-semibold text-sm transition">
+                    Start Quiz
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Past Attempts -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+            <h3 class="font-bold text-base mb-3">Recent Exam History</h3>
+            ${history.length === 0 ? `<p class="text-sm text-slate-500 dark:text-slate-400">No exam attempts yet. Take your first practice exam above!</p>` : `
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${history.map(h => `
+                  <div class="py-3 flex items-center justify-between gap-4 text-sm">
+                    <div>
+                      <div class="font-semibold">${h.title}</div>
+                      <div class="text-xs text-slate-500 dark:text-slate-400">${h.date}</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="font-bold ${h.pct >= 60 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}">${h.pct}% (${h.score}/${h.total})</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${h.pct >= 60 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'}">${h.pct >= 60 ? 'PASS' : 'RETRY'}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      },
+
+      startExam(unitId) {
+        const questions = unitId === 'mixed'
+          ? [...QUESTION_BANK]
+          : QUESTION_BANK.filter(q => q.unitId === unitId);
+        const title = unitId === 'mixed'
+          ? 'Mixed Level 6 Mock Exam'
+          : (UNITS_DATA.find(u => u.id === unitId)?.title || 'Practice Exam');
+        const durationSec = unitId === 'mixed' ? 15 * 60 : Math.max(5, questions.length * 2) * 60;
+
+        this.examState = {
+          unitId,
+          title,
+          questions,
+          currentIndex: 0,
+          answers: {},
+          timeLeft: durationSec,
+          submitted: false
+        };
+
+        this.currentView = 'exams';
+        this.updateActiveNavHighlight();
+        this.startExamTimer();
+        this.renderActiveExam(document.getElementById('app-view'));
+        lucide.createIcons();
+      },
+
+      startExamTimer() {
+        if (this.examTimerInterval) clearInterval(this.examTimerInterval);
+        this.examTimerInterval = setInterval(() => {
+          if (!this.examState || this.examState.submitted) {
+            clearInterval(this.examTimerInterval);
+            return;
+          }
+          this.examState.timeLeft--;
+          const timerEl = document.getElementById('exam-timer');
+          if (timerEl) {
+            const m = Math.floor(this.examState.timeLeft / 60).toString().padStart(2, '0');
+            const s = (this.examState.timeLeft % 60).toString().padStart(2, '0');
+            timerEl.textContent = `${m}:${s}`;
+          }
+          if (this.examState.timeLeft <= 0) {
+            this.submitExam();
+          }
+        }, 1000);
+      },
+
+      renderActiveExam(el) {
+        const st = this.examState;
+        const q = st.questions[st.currentIndex];
+        const m = Math.floor(st.timeLeft / 60).toString().padStart(2, '0');
+        const s = (st.timeLeft % 60).toString().padStart(2, '0');
+        const answeredCount = Object.keys(st.answers).length;
+        const pct = Math.round(((st.currentIndex + 1) / st.questions.length) * 100);
+
+        el.innerHTML = `
+          <div class="max-w-3xl mx-auto">
+            <!-- Header Bar -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 mb-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold text-brand-500">${st.title}</div>
+                <div class="text-sm font-bold">Question ${st.currentIndex + 1} of ${st.questions.length}</div>
+              </div>
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-mono font-bold text-sm">
+                <i data-lucide="timer" class="w-4 h-4"></i>
+                <span id="exam-timer">${m}:${s}</span>
+              </div>
+            </div>
+
+            <!-- Question Navigator Pills -->
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              ${st.questions.map((item, idx) => {
+                const isAnswered = st.answers[item.id] !== undefined;
+                const isCurrent = idx === st.currentIndex;
+                return `<button onclick="app.examState.currentIndex=${idx}; app.renderActiveExam(document.getElementById('app-view')); lucide.createIcons();" class="w-8 h-8 rounded-lg text-xs font-bold transition ${
+                  isCurrent ? 'bg-brand-500 text-white shadow' :
+                  isAnswered ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' :
+                  'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500'
+                }">${idx + 1}</button>`;
+              }).join('')}
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 mb-4">
+              <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-5">
+                <div class="h-full bg-brand-500 transition-all" style="width:${pct}%"></div>
+              </div>
+              <h3 class="text-lg font-bold mb-5 leading-snug">${q.question}</h3>
+              <div class="space-y-2.5">
+                ${q.options.map((opt, oIdx) => {
+                  const selected = st.answers[q.id] === oIdx;
+                  return `
+                    <button onclick="app.selectExamOption('${q.id}', ${oIdx})" class="w-full text-left p-4 rounded-xl border-2 text-sm font-medium transition flex items-center gap-3 ${
+                      selected
+                        ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-200'
+                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                    }">
+                      <span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold shrink-0 ${
+                        selected ? 'bg-brand-500 border-brand-500 text-white' : 'border-slate-300 dark:border-slate-600'
+                      }">${String.fromCharCode(65 + oIdx)}</span>
+                      <span>${opt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Bottom Controls -->
+            <div class="flex items-center justify-between gap-3">
+              <button onclick="if(app.examState.currentIndex>0){app.examState.currentIndex--; app.renderActiveExam(document.getElementById('app-view')); lucide.createIcons();}" ${st.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-semibold disabled:opacity-40">
+                Previous
+              </button>
+              <span class="text-xs text-slate-500">${answeredCount}/${st.questions.length} answered</span>
+              ${st.currentIndex < st.questions.length - 1 ? `
+                <button onclick="app.examState.currentIndex++; app.renderActiveExam(document.getElementById('app-view')); lucide.createIcons();" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold">
+                  Next
+                </button>
+              ` : `
+                <button onclick="app.submitExam()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
+                  Submit Exam
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      },
+
+      selectExamOption(qId, oIdx) {
+        this.examState.answers[qId] = oIdx;
+        this.renderActiveExam(document.getElementById('app-view'));
+        lucide.createIcons();
+      },
+
+      submitExam() {
+        if (!this.examState) return;
+        clearInterval(this.examTimerInterval);
+        this.examTimerInterval = null;
+
+        let score = 0;
+        this.examState.questions.forEach(q => {
+          if (this.examState.answers[q.id] === q.correct) score++;
+        });
+        const total = this.examState.questions.length;
+        const pct = Math.round((score / total) * 100);
+        this.examState.submitted = true;
+        this.examState.score = score;
+        this.examState.pct = pct;
+
+        academyStore.state.examHistory.push({
+          id: 'ex-' + Date.now(),
+          unitId: this.examState.unitId,
+          title: this.examState.title,
+          score,
+          total,
+          pct,
+          date: new Date().toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' })
+        });
+        academyStore.save();
+        this.toast(`Exam graded: ${pct}% (${pct >= 60 ? 'PASSED' : 'Keep practicing'})`, pct >= 60 ? 'success' : 'info');
+        this.renderExamResults(document.getElementById('app-view'));
+        lucide.createIcons();
+      },
+
+      renderExamResults(el) {
+        const st = this.examState;
+        const passed = st.pct >= 60;
+        el.innerHTML = `
+          <div class="max-w-3xl mx-auto">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 md:p-8 text-center mb-6">
+              <div class="w-16 h-16 rounded-full mx-auto mb-3 flex items-center justify-center ${passed ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400' : 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400'}">
+                <i data-lucide="${passed ? 'award' : 'rotate-ccw'}" class="w-8 h-8"></i>
+              </div>
+              <div class="inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 ${passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                ${passed ? 'PASSED' : 'NEEDS REVISION'}
+              </div>
+              <h2 class="text-3xl font-extrabold mb-1">${st.pct}%</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">You answered <strong>${st.score} out of ${st.questions.length}</strong> questions correctly on ${st.title}.</p>
+              <div class="flex flex-wrap items-center justify-center gap-3">
+                <button onclick="app.examState=null; app.navigate('exams')" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold">Back to Exams</button>
+                ${passed ? `<button onclick="app.examState=null; app.navigate('certificates')" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-sm font-bold">View Certificate</button>` : ''}
+              </div>
+            </div>
+
+            <h3 class="font-bold text-base mb-3">Detailed Answer Review</h3>
+            <div class="space-y-3">
+              ${st.questions.map((q, idx) => {
+                const userAns = st.answers[q.id];
+                const isCorrect = userAns === q.correct;
+                return `
+                  <div class="bg-white dark:bg-slate-900 border ${isCorrect ? 'border-emerald-200 dark:border-emerald-800/70' : 'border-rose-200 dark:border-rose-800/70'} rounded-2xl p-5">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                      <span class="font-bold text-sm">${idx + 1}. ${q.question}</span>
+                      <span class="text-xs font-bold shrink-0 ${isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${isCorrect ? 'Correct' : 'Incorrect'}</span>
+                    </div>
+                    <div class="text-xs space-y-1 mb-3">
+                      <div class="${isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}"><strong>Your Answer:</strong> ${userAns !== undefined ? q.options[userAns] : 'Not answered'}</div>
+                      ${!isCorrect ? `<div class="text-emerald-700 dark:text-emerald-400"><strong>Correct Answer:</strong> ${q.options[q.correct]}</div>` : ''}
+                    </div>
+                    <div class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl">
+                      <strong>Explanation:</strong> ${q.explanation}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      /** 4. PROGRESS & LEADERBOARD VIEW */
+      renderProgress(el) {
+        const userPts = academyStore.getUserPoints();
+        const leaderboard = [
+          { name: 'Brian Kiprop', campus: 'Eldoret National Poly', xp: 750, isMe: false },
+          { name: 'Faith Wanjiku', campus: 'Kabete National Poly', xp: 620, isMe: false },
+          { name: academyStore.state.user.name + ' (You)', campus: 'Your Live Rank', xp: userPts, isMe: true },
+          { name: 'Dennis Ochieng', campus: 'Kisumu National Poly', xp: 340, isMe: false },
+          { name: 'Mercy Chebet', campus: 'Rift Valley TTI', xp: 210, isMe: false }
+        ].sort((a, b) => b.xp - a.xp);
+
+        el.innerHTML = `
+          <div class="grid lg:grid-cols-2 gap-6">
+            <!-- Unit Breakdown -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+              <h3 class="font-bold text-base mb-1">Unit Completion Breakdown</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Track both study notes and best exam scores.</p>
+              <div class="space-y-4">
+                ${UNITS_DATA.map(u => {
+                  const prog = academyStore.getUnitProgress(u.id);
+                  const best = academyStore.getBestScoreForUnit(u.id);
+                  return `
+                    <div>
+                      <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                        <span>${u.title}</span>
+                        <span>${prog.pct}% ${best !== null ? `• Exam ${best}%` : ''}</span>
+                      </div>
+                      <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-brand-500 rounded-full transition-all" style="width:${prog.pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Sample Peer Leaderboard -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="font-bold text-base">Peer Leaderboard</h3>
+                <span class="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Sample Data</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Earn +50 XP per lesson and +25 XP per correct exam answer.</p>
+              <div class="space-y-2.5">
+                ${leaderboard.map((row, idx) => `
+                  <div class="p-3 rounded-xl flex items-center justify-between gap-3 border ${
+                    row.isMe
+                      ? 'bg-brand-50 dark:bg-brand-950/40 border-brand-500/50'
+                      : 'bg-slate-50 dark:bg-slate-800/40 border-transparent'
+                  }">
+                    <div class="flex items-center gap-3">
+                      <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ${
+                        idx === 0 ? 'bg-amber-400 text-slate-900' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                      }">${idx + 1}</div>
+                      <div>
+                        <div class="text-sm font-bold">${this.escapeHtml(row.name)}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">${row.campus}</div>
+                      </div>
+                    </div>
+                    <div class="text-sm font-extrabold text-brand-600 dark:text-brand-400">${row.xp} XP</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /** 5. CERTIFICATES VIEW */
+      renderCertificates(el) {
+        const activeCertUnit = UNITS_DATA.find(u => u.id === this.activeUnitId) || UNITS_DATA[0];
+        const unlocked = academyStore.isCertificateUnlocked(activeCertUnit.id);
+        const dateStr = new Date().toLocaleDateString('en-KE', { day: 'numeric', month: 'long', year: 'numeric' });
+        const verifyId = `DLX-${activeCertUnit.id.substring(0,3).toUpperCase()}-2026-06`;
+
+        el.innerHTML = `
+          <div class="mb-5 no-print">
+            <h2 class="text-xl font-extrabold mb-1">Completion Certificates</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Complete all lessons in a unit OR score 60%+ in its practice exam to unlock your printable digital certificate.</p>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 no-print">
+            ${UNITS_DATA.map(u => {
+              const isOpen = academyStore.isCertificateUnlocked(u.id);
+              const selected = u.id === activeCertUnit.id;
+              return `
+                <button onclick="app.activeUnitId='${u.id}'; app.renderCertificates(document.getElementById('app-view')); lucide.createIcons();" class="text-left p-4 rounded-2xl border transition ${
+                  selected ? 'border-brand-500 bg-brand-50/50 dark:bg-brand-950/30' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+                }">
+                  <div class="flex items-center justify-between mb-2">
+                    <i data-lucide="${isOpen ? 'award' : 'lock'}" class="w-5 h-5 ${isOpen ? 'text-emerald-500' : 'text-slate-400'}"></i>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isOpen ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${isOpen ? 'Unlocked' : 'Locked'}</span>
+                  </div>
+                  <div class="font-bold text-sm">${u.shortTitle}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${unlocked ? `
+            <div class="flex justify-end mb-3 no-print">
+              <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold shadow-sm transition">
+                <i data-lucide="printer" class="w-4 h-4"></i> Print / Save as PDF
+              </button>
+            </div>
+            <!-- Printable Certificate Canvas -->
+            <div id="certificate-print-area" class="bg-white text-slate-900 border-8 border-double border-brand-600 rounded-2xl p-8 md:p-14 shadow-xl text-center relative overflow-hidden">
+              <div class="flex items-center justify-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-brand-500 flex items-center justify-center">
+                  <svg viewBox="0 0 36 36" fill="none" class="w-8 h-8" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="4" y="6" width="28" height="20" rx="3.5" fill="white"/>
+                    <rect x="6.5" y="8.5" width="23" height="15" rx="2" fill="#0066FF"/>
+                    <path d="M12 12H24V14.5H19.4V21.5H16.6V14.5H12V12Z" fill="white"/>
+                    <path d="M14 28H22" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M18 26V28" stroke="white" stroke-width="2.5"/>
+                  </svg>
+                </div>
+                <div class="text-left leading-tight">
+                  <div class="font-extrabold text-xl tracking-tight text-slate-900">DENNO LUX</div>
+                  <div class="text-xs font-bold tracking-widest text-brand-500 uppercase">ICT Academy</div>
+                </div>
+              </div>
+              <div class="text-xs font-bold tracking-[0.25em] uppercase text-slate-400 mb-2">Certificate of Achievement</div>
+              <p class="text-sm text-slate-500 mb-4">This is proudly presented to</p>
+              <div class="text-3xl md:text-4xl font-extrabold text-brand-700 border-b-2 border-slate-200 inline-block px-8 pb-2 mb-5">
+                ${this.escapeHtml(academyStore.state.user.name)}
+              </div>
+              <p class="text-sm text-slate-600 max-w-lg mx-auto mb-2">for successfully completing the TVET CDACC &amp; KNEC ICT Technician Level 6 unit:</p>
+              <div class="text-xl font-bold text-slate-900 mb-8">${activeCertUnit.title}</div>
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-slate-200 text-xs text-slate-500 max-w-xl mx-auto">
+                <div><strong>Date Issued:</strong> ${dateStr}</div>
+                <div><strong>Verification ID:</strong> <span class="font-mono">${verifyId}</span></div>
+              </div>
+            </div>
+          ` : `
+            <div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-10 text-center">
+              <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="lock" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-bold text-base mb-1">${activeCertUnit.title} Certificate Locked</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">Complete all lessons in this unit or pass its practice exam with at least 60%.</p>
+              <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="app.navigate('modules', { unitId: '${activeCertUnit.id}' })" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-sm font-semibold">Study Modules</button>
+                <button onclick="app.startExam('${activeCertUnit.id}')" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-sm font-semibold">Take Exam</button>
+              </div>
+            </div>
+          `}
+        `;
+      },
+
+      /** 6. SETTINGS & SUPABASE SYNC VIEW */
+      renderSettings(el) {
+        const { user, supabase } = academyStore.state;
+        el.innerHTML = `
+          <div class="max-w-2xl space-y-6">
+            <!-- Profile Settings -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+              <h3 class="font-bold text-base mb-4">Learner Profile</h3>
+              <form onsubmit="app.saveProfile(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Display Name (appears on Certificates)</label>
+                  <input type="text" id="input-name" value="${this.escapeHtml(user.name)}" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Email Address (optional)</label>
+                  <input type="email" id="input-email" value="${this.escapeHtml(user.email || '')}" placeholder="learner@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-brand-500" />
+                </div>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold transition">Save Profile</button>
+              </form>
+            </div>
+
+            <!-- Supabase Integration Fields -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-bold text-base">Supabase Cloud Sync (Optional)</h3>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  ${supabase.url && supabase.anonKey ? 'Configured' : 'Local Mode Active'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Your progress saves automatically to localStorage. Paste your Supabase project credentials below when you're ready to enable cloud sync.</p>
+              <form onsubmit="app.saveSupabase(event)" class="space-y-3">
+                <input type="url" id="sb-url" value="${this.escapeHtml(supabase.url)}" placeholder="https://your-project.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-brand-500" />
+                <input type="text" id="sb-key" value="${this.escapeHtml(supabase.anonKey)}" placeholder="Supabase Anon Public Key" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-brand-500" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-brand-600 text-white text-xs font-semibold transition">Save Sync Config</button>
+              </form>
+            </div>
+
+            <!-- Appearance & Reset -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 class="font-bold text-sm">Reset Local Progress</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Clear all completed lessons and exam history.</p>
+              </div>
+              <button onclick="app.confirmReset()" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-xs font-bold hover:bg-rose-100 transition">
+                Reset Progress
+              </button>
+            </div>
+          </div>
+        `;
+      },
+
+      saveProfile(e) {
+        e.preventDefault();
+        academyStore.state.user.name = document.getElementById('input-name').value.trim() || 'ICT Learner';
+        academyStore.state.user.email = document.getElementById('input-email').value.trim();
+        academyStore.save();
+        this.updateUserChrome();
+        this.toast('Profile updated successfully!', 'success');
+      },
+
+      saveSupabase(e) {
+        e.preventDefault();
+        academyStore.state.supabase.url = document.getElementById('sb-url').value.trim();
+        academyStore.state.supabase.anonKey = document.getElementById('sb-key').value.trim();
+        academyStore.save();
+        this.updateUserChrome();
+        this.toast('Supabase configuration saved', 'success');
+        this.renderSettings(document.getElementById('app-view'));
+        lucide.createIcons();
+      },
+
+      confirmReset() {
+        const overlay = document.getElementById('modal-overlay');
+        const content = document.getElementById('modal-content');
+        content.innerHTML = `
+          <h3 class="font-bold text-lg mb-2">Reset All Progress?</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">This will clear your completed lessons, exam history, and XP from local storage. This cannot be undone.</p>
+          <div class="flex justify-end gap-2">
+            <button onclick="app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Cancel</button>
+            <button onclick="academyStore.resetAll(); app.closeModal(); app.navigate('dashboard');" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold">Yes, Reset</button>
+          </div>
+        `;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      },
+
+      closeModal() {
+        const overlay = document.getElementById('modal-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      },
+
+      toast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const bg = type === 'success' ? 'bg-emerald-600' : 'bg-slate-900';
+        el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold fade-in`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      },
+
+      escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => app.init());
+  </script>
+</body>
+</html>
+```
